@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Moon, Sun, Activity, TrendingUp, LogIn, LogOut, User, Clock, Crown, Briefcase, Shield, Menu, X, Star } from "lucide-react";
+import { Moon, Sun, Activity, TrendingUp, LogIn, LogOut, User, Clock, Crown, Briefcase, Shield, Menu, Star, LayoutDashboard } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useStocks } from "@/contexts/StockContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,9 +8,7 @@ import { useAdminRole } from "@/hooks/useAdminRole";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useLocation, useNavigate } from "react-router-dom";
 import AlertsPanel from "@/components/AlertsPanel";
 
 const Header = () => {
@@ -20,7 +18,7 @@ const Header = () => {
   const { subscription, trialDaysLeft, isActive } = useSubscription();
   const { isAdmin } = useAdminRole();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const hasActiveAccess = isActive;
@@ -28,12 +26,7 @@ const Header = () => {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50"
-    >
+    <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
@@ -58,7 +51,20 @@ const Header = () => {
         <div className="hidden sm:flex items-center gap-2">
           {user && (
             <Button
-              variant="ghost"
+              variant={location.pathname === "/dashboard" ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => navigate("/dashboard")}
+              className="gap-1.5 text-xs"
+              title="Dashboard"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              Dashboard
+            </Button>
+          )}
+
+          {user && (
+            <Button
+              variant={location.pathname === "/favourites" ? "secondary" : "ghost"}
               size="sm"
               data-tour="favourites-nav"
               onClick={() => navigate("/favourites")}
@@ -72,7 +78,7 @@ const Header = () => {
 
           {hasActiveAccess && (
             <Button
-              variant="ghost"
+              variant={location.pathname === "/portfolio" ? "secondary" : "ghost"}
               size="sm"
               onClick={() => navigate("/portfolio")}
               className="gap-1.5 text-xs"
@@ -144,7 +150,7 @@ const Header = () => {
         <div className="flex sm:hidden items-center gap-1.5 shrink-0">
           {/* Market status indicator */}
           <div
-            className={`h-2 w-2 rounded-full mr-0.5 ${isMarketOpen ? "bg-gain animate-pulse" : "bg-loss"}`}
+            className={`h-2 w-2 rounded-full mr-0.5 ${isMarketOpen ? "bg-gain" : "bg-loss"}`}
             aria-label={isMarketOpen ? "Market open" : "Market closed"}
           />
 
@@ -248,7 +254,7 @@ const Header = () => {
           </Sheet>
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 };
 

@@ -84,7 +84,7 @@ const PremiumDialog = ({
           <DialogDescription>
             {featureName
               ? `"${featureName}" requires the ${copy.priceLabel}.`
-              : `Unlock the ${copy.priceLabel} to supercharge your stock tracking.`}
+              : `Upgrade to the ${copy.priceLabel} for full access to watchlists, alerts, and portfolio tools.`}
           </DialogDescription>
         </DialogHeader>
 

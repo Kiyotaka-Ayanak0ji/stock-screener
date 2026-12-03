@@ -7,14 +7,14 @@ import { useAuth } from "@/contexts/AuthContext";
 const FAQ_ITEMS: Array<{ q: string; a?: string | null; richAnswer?: React.ReactNode }> = [
   {
     q: "Is EquityIQ free to use?",
-    a: "Yes! Sign up and get a 15-day free trial with full Pro-level access. No credit card required. After the trial, choose a plan that suits your needs or continue with the free Guest tier.",
+    a: "New accounts include 15 days of Pro access. After that, you can choose a paid plan or continue on the free Guest tier.",
   },
   {
     q: "What plans are available and what's included?",
     a: null,
     richAnswer: (
       <div className="space-y-2">
-        <p>We offer three tiers:</p>
+        <p>We offer four tiers:</p>
         <ul className="list-disc list-inside space-y-1.5 ml-1">
           <li>
             <strong className="text-foreground">Guest (Free)</strong>: 1 watchlist with up to 20 stocks,
@@ -52,7 +52,7 @@ const FAQ_ITEMS: Array<{ q: string; a?: string | null; richAnswer?: React.ReactN
   },
   {
     q: "Which stock exchanges are supported?",
-    a: "EquityIQ tracks stocks listed on both NSE (National Stock Exchange) and BSE (Bombay Stock Exchange), covering 5,000+ Indian equities, including small-cap and micro-cap stocks.",
+    a: "EquityIQ tracks stocks listed on NSE (National Stock Exchange) and BSE (Bombay Stock Exchange), covering 7,500+ Indian equities including SME and small-cap stocks.",
   },
   {
     q: "How do price triggers work?",

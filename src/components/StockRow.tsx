@@ -176,7 +176,7 @@ const StockRow = ({ stock, index, visibleCustomColumns, priceLoading }: StockRow
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                  {isPremium ? "View details, chart & quick actions" : "Premium · view details, multi-day chart & quick actions"}
+                  {isPremium ? "View details & quick actions" : "Premium · view details & quick actions"}
                 </TooltipContent>
               </Tooltip>
             </div>

@@ -3,7 +3,6 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 const RestrictedDashboard = () => {
@@ -14,12 +13,7 @@ const RestrictedDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header - minimal version */}
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50"
-      >
+      <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-6 w-6 text-primary" />
@@ -62,16 +56,11 @@ const RestrictedDashboard = () => {
             </Button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
       {/* Empty dashboard body */}
       <div className="container mx-auto px-4 py-16 flex flex-col items-center justify-center gap-8">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex flex-col items-center gap-4 text-center max-w-md"
-        >
+        <div className="flex flex-col items-center gap-4 text-center max-w-md">
           <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
             <Lock className="h-8 w-8 text-destructive" />
           </div>
@@ -79,17 +68,12 @@ const RestrictedDashboard = () => {
             Your trial has expired
           </h2>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Subscribe to a plan to unlock your watchlists, interactive multi-day price charts, the stock detail sheet, price triggers, mobile swipe gestures with Undo, the portfolio dashboard, and every feature you love.
+            Choose a plan to continue using your watchlists, price triggers, stock fundamentals, notes, and portfolio tracking.
           </p>
-        </motion.div>
+        </div>
 
         {/* Navigation cards */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-lg"
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-lg">
           <Card
             className="cursor-pointer hover:border-primary/50 transition-colors group"
             onClick={() => navigate("/subscribe")}
@@ -128,7 +112,7 @@ const RestrictedDashboard = () => {
               <span className="text-xs text-muted-foreground text-center">End this session</span>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

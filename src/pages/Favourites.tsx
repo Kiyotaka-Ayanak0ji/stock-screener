@@ -1,20 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowLeft, ExternalLink, Loader2, RefreshCw, Star, AlertCircle } from "lucide-react";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFavourites } from "@/contexts/FavouritesContext";
+import { useStocks } from "@/contexts/StockContext";
+import { supabase } from "@/integrations/supabase/client";
 import { fetchLivePrices } from "@/lib/growwApi";
 import { getStockUrl } from "@/lib/stockData";
 
 interface Quote {
   price: number;
+  previousClose: number;
   change: number;
   changePercent: number;
 }
+
+const AUTO_REFRESH_MS = 5000;
 
 const fmt = (n: number) =>
   n > 0 ? n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
@@ -23,8 +27,12 @@ const Favourites = () => {
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
   const { favourites, loading, error, removeFavourite, pendingTickers, refresh } = useFavourites();
+  const { stocks } = useStocks();
   const [quotes, setQuotes] = useState<Record<string, Quote>>({});
+  const [flashes, setFlashes] = useState<Record<string, "up" | "down">>({});
   const [pricesLoading, setPricesLoading] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const inFlightRef = useRef(false);
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/auth", { replace: true });
@@ -39,30 +47,125 @@ const Favourites = () => {
     [favourites],
   );
 
-  const loadPrices = useMemo(() => async () => {
+  // Seed quotes immediately from in-memory StockContext and cached_stock_prices
+  useEffect(() => {
+    if (favourites.length === 0) {
+      setQuotes({});
+      return;
+    }
+
+    const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
+    setQuotes((prev) => {
+      const next = { ...prev };
+      for (const f of favourites) {
+        if (next[f.ticker]?.price > 0) continue;
+        const mem = byTicker.get(f.ticker);
+        if (mem && mem.price > 0) {
+          next[f.ticker] = {
+            price: mem.price,
+            previousClose: mem.previousClose > 0 ? mem.previousClose : mem.price,
+            change: mem.change,
+            changePercent: mem.changePercent,
+          };
+        }
+      }
+      return next;
+    });
+
+    let cancelled = false;
+    const tickers = favourites.map((f) => f.ticker);
+    supabase
+      .from("cached_stock_prices")
+      .select("ticker, price, previous_close, change, change_percent")
+      .in("ticker", tickers)
+      .then(({ data }) => {
+        if (cancelled || !data || data.length === 0) return;
+        setQuotes((prev) => {
+          const next = { ...prev };
+          for (const row of data) {
+            const price = Number(row.price);
+            if (!Number.isFinite(price) || price <= 0) continue;
+            if (next[row.ticker]?.price > 0) continue;
+            const previousClose = Number(row.previous_close) > 0 ? Number(row.previous_close) : price;
+            const change = Number.isFinite(Number(row.change)) ? Number(row.change) : price - previousClose;
+            const changePercent = Number.isFinite(Number(row.change_percent))
+              ? Number(row.change_percent)
+              : previousClose > 0 ? (change / previousClose) * 100 : 0;
+            next[row.ticker] = { price, previousClose, change, changePercent };
+          }
+          return next;
+        });
+      });
+
+    return () => { cancelled = true; };
+  }, [favourites, stocks]);
+
+  const loadPrices = useCallback(async (showSpinner = false) => {
     if (symbols.length === 0) { setQuotes({}); return; }
-    setPricesLoading(true);
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    if (showSpinner) setPricesLoading(true);
     try {
       const data = await fetchLivePrices(symbols);
-      const next: Record<string, Quote> = {};
-      for (const [ticker, q] of Object.entries(data)) {
-        if (!q) continue;
-        const price = q.ltp ?? 0;
-        const prev = q.close && q.close > 0 ? q.close : price;
-        const change = price - prev;
-        next[ticker] = {
-          price,
-          change,
-          changePercent: prev > 0 ? (change / prev) * 100 : 0,
-        };
+      if (!data || Object.keys(data).length === 0) return;
+
+      const nextFlashes: Record<string, "up" | "down"> = {};
+      setQuotes((prev) => {
+        const next: Record<string, Quote> = { ...prev };
+        for (const s of symbols) {
+          const q = data[`${s.exchange}_${s.ticker}`] ?? data[s.ticker];
+          if (!q || typeof q.ltp !== "number" || !Number.isFinite(q.ltp) || q.ltp <= 0) continue;
+          const existing = prev[s.ticker];
+          const price = q.ltp;
+          const previousClose =
+            q.close && q.close > 0
+              ? q.close
+              : existing && existing.previousClose > 0
+              ? existing.previousClose
+              : price;
+          const change = Math.round((price - previousClose) * 100) / 100;
+          const changePercent = previousClose > 0 ? Math.round((change / previousClose) * 10000) / 100 : 0;
+
+          if (existing && existing.price > 0 && price !== existing.price) {
+            nextFlashes[s.ticker] = price > existing.price ? "up" : "down";
+          }
+          next[s.ticker] = { price, previousClose, change, changePercent };
+        }
+        return next;
+      });
+
+      setLastUpdated(new Date());
+      if (Object.keys(nextFlashes).length > 0) {
+        setFlashes(nextFlashes);
+        window.setTimeout(() => setFlashes({}), 700);
       }
-      setQuotes(next);
     } finally {
-      setPricesLoading(false);
+      inFlightRef.current = false;
+      if (showSpinner) setPricesLoading(false);
     }
   }, [symbols]);
 
-  useEffect(() => { void loadPrices(); }, [loadPrices]);
+  // Initial fetch + 5-second auto-refresh while the tab is visible
+  useEffect(() => {
+    if (symbols.length === 0) return;
+    void loadPrices(true);
+
+    const tick = () => {
+      if (document.visibilityState === "visible") {
+        void loadPrices(false);
+      }
+    };
+    const interval = window.setInterval(tick, AUTO_REFRESH_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void loadPrices(false);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [symbols, loadPrices]);
 
   return (
     <div className="min-h-screen bg-background pb-bottom-nav">
@@ -80,6 +183,7 @@ const Favourites = () => {
               </h1>
               <p className="text-xs text-muted-foreground">
                 {favourites.length} saved {favourites.length === 1 ? "stock" : "stocks"}
+                {lastUpdated && ` · Updated ${lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`}
               </p>
             </div>
           </div>
@@ -87,7 +191,7 @@ const Favourites = () => {
             size="sm"
             variant="outline"
             className="gap-1.5 text-xs"
-            onClick={() => { void refresh(); void loadPrices(); }}
+            onClick={() => { void refresh(); void loadPrices(true); }}
             disabled={pricesLoading || loading}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${pricesLoading ? "animate-spin" : ""}`} />
@@ -119,18 +223,18 @@ const Favourites = () => {
           </div>
         ) : (
           <ul className="rounded-lg border border-border bg-card overflow-hidden divide-y divide-border">
-            {favourites.map((f, i) => {
+            {favourites.map((f) => {
               const q = quotes[f.ticker];
               const up = (q?.change ?? 0) > 0;
               const down = (q?.change ?? 0) < 0;
+              const flash = flashes[f.ticker];
               const busy = pendingTickers.has(f.ticker);
               return (
-                <motion.li
+                <li
                   key={f.ticker}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(i * 0.02, 0.2) }}
-                  className="flex items-center gap-3 px-3 sm:px-4 py-3"
+                  className={`flex items-center gap-3 px-3 sm:px-4 py-3 transition-colors ${
+                    flash === "up" ? "bg-gain/10" : flash === "down" ? "bg-loss/10" : ""
+                  }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -177,7 +281,7 @@ const Favourites = () => {
                       ? <Loader2 className="h-4 w-4 animate-spin" />
                       : <Star className="h-4 w-4 text-amber-500 fill-amber-500" />}
                   </Button>
-                </motion.li>
+                </li>
               );
             })}
           </ul>

@@ -165,7 +165,7 @@ const Subscribe = () => {
           <p className="text-sm text-muted-foreground mt-1">Compare Pro, Premium and Premium Plus</p>
           {trialDaysLeft > 0 && (
             <Badge variant="secondary" className="mt-2">
-              {trialDaysLeft} days left in your free trial
+              {trialDaysLeft} days left in trial
             </Badge>
           )}
         </div>

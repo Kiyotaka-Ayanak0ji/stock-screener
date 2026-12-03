@@ -8,190 +8,140 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   ArrowRight,
-  BarChart3,
   Bell,
   Eye,
   Layers,
-  LineChart,
   Lock,
   Shield,
   Smartphone,
-  
   TrendingUp,
   Check,
   Crown,
   Tag,
   SlidersHorizontal,
   Share2,
-  Users,
   X,
   Briefcase,
   Filter,
   Sparkles,
   Hand,
-  Undo2,
-  Activity,
   Zap,
   Star,
   Compass,
   Mail,
-
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.45, ease: "easeOut" as const },
-  }),
-};
 
 const FEATURES = [
   {
     icon: TrendingUp,
     title: "Real-Time Price Tracking",
     description:
-      "Watch your stocks move in real time with live price updates, change percentages, and volume data across NSE & BSE.",
+      "Live price updates, change percentages, and volume data across NSE, BSE, and SME stocks.",
   },
   {
     icon: Shield,
     title: "Automatic Data Verification",
     description:
-      "Every stock is cross-checked once per session against Yahoo Finance, Groww and Screener, so prices, volume, market cap and P/E stay accurate: no manual verification needed.",
+      "Cross-checked once per session against Yahoo Finance, Groww, and Screener to keep prices, volume, market cap, and P/E accurate.",
   },
-
   {
     icon: Bell,
     title: "Custom Price Triggers",
     description:
-      "Set upper and lower price alerts on any stock. Get notified via email the moment your target price is hit so that you never miss an entry or exit.",
+      "Set upper and lower price alerts on any stock and receive an email when your threshold is crossed.",
     badge: "Premium",
   },
   {
     icon: Tag,
     title: "Event Tagging & Labels",
     description:
-      "Tag stocks with custom labels like 'Earnings Soon', 'Breakout Watch', or 'Long-term Hold'. Sort and filter your watchlist instantly.",
+      "Label stocks with custom tags such as 'Earnings Soon' or 'Long-term Hold' and filter your watchlist by tag.",
     badge: "Premium",
   },
   {
     icon: Layers,
     title: "Multiple Watchlists",
     description:
-      "Organize stocks into separate watchlists: one for swing trades, another for long-term picks, and more. Stay organized, stay sharp.",
+      "Organize stocks into separate watchlists for different strategies or sectors.",
     badge: "Pro",
   },
   {
     icon: SlidersHorizontal,
     title: "Custom Columns & Notes",
     description:
-      "Add personal notes to any stock and toggle column visibility to see only the data that matters to you.",
+      "Attach personal notes to any stock and toggle which data columns appear in your table.",
     badge: "Premium",
   },
   {
     icon: Hand,
     title: "Mobile Swipe Gestures",
     description:
-      "Swipe left to remove a stock (with a 5-second Undo) and swipe right to instantly set a price trigger. Manage your watchlist faster than ever on mobile.",
+      "Swipe left to remove a stock (with 5-second Undo) or swipe right to set a price trigger.",
   },
   {
     icon: Share2,
     title: "Share & Export",
     description:
-      "Share your watchlist with friends via a unique link, or export it as a high-quality image or PDF report.",
+      "Share a read-only watchlist link or export your table as an image or PDF.",
     badge: "Premium",
   },
   {
     icon: Sparkles,
     title: "Smart Alerts",
     description:
-      "Precision anomaly detection across your watchlist during live market hours: strict session-high/low breaks and volume-flow spikes, with built-in cooldowns and per-day deduplication so you get one clean signal per event, never a noisy stream.",
+      "Detects session high/low breaks and volume spikes during market hours, with per-day deduplication and cooldowns.",
     badge: "Pro",
   },
   {
     icon: Filter,
     title: "Advanced Filters",
     description:
-      "Slice your watchlist by Price, Volume, Market Cap, and P/E ratio with min/max range filters. Find exactly the setups you're looking for in seconds.",
+      "Filter your watchlist by Price, Volume, Market Cap, P/E ratio, and data completeness.",
     badge: "Premium",
   },
   {
     icon: Briefcase,
     title: "Portfolio Dashboard",
-    description: "Track your actual holdings with buy price, quantity, and real-time P&L.",
+    description: "Track holdings with buy price, quantity, sector allocation, and live P&L.",
     badge: "Premium",
   },
   {
     icon: Zap,
     title: "Auto-Refresh on Reload",
     description:
-      "Every page reload and watchlist switch forces an instant live fetch for every stock (on top of the normal background polling). Toggle it on from your Profile.",
+      "Fetch live prices immediately on page reload and watchlist switches, toggled from Profile.",
     badge: "Premium Plus",
   },
   {
     icon: Star,
     title: "Favourites",
     description:
-      "Star the stocks you care about most and open them from a dedicated Favourites page, saved to your account across devices.",
+      "Star key stocks for a dedicated Favourites list with live prices that refresh every 5 seconds.",
   },
   {
     icon: Compass,
     title: "Guided Onboarding",
     description:
-      "A short interactive walkthrough shows you how to build a watchlist, add stocks and use filters. Replay it any time from your Profile.",
+      "Interactive walkthrough for watchlists, filters, and favourites — replayable any time from Profile.",
   },
   {
     icon: Mail,
     title: "Monthly Activity Report",
     description:
-      "An optional monthly email summarising your watchlist activity, triggered alerts and portfolio movement. Toggle it independently from other emails.",
+      "Optional monthly email summarizing watchlist activity, triggered alerts, and portfolio changes.",
     badge: "Premium",
   },
   {
     icon: Lock,
     title: "Google Sign-In & Account Security",
     description:
-      "Sign in with Google or email, link and unlink providers from your Profile, and verify your email before any data leaves your account.",
+      "Sign in with Google or email, manage linked providers in Profile, and keep personal watchlist data encrypted.",
   },
   {
     icon: Smartphone,
     title: "Mobile PWA  (Install to home screen)",
     description:
-      "Install EquityIQ to your home screen for a native-app feel. Locked to portrait orientation, fast loads, and works offline for your last-known prices.",
-  },
-];
-
-
-const STATS = [
-  { value: "7,500+", label: "NSE + BSE + SME tickers" },
-  { value: "< 1s", label: "Live price refresh" },
-  { value: "24h", label: "Full universe sweep" },
-  { value: "99.9%", label: "Uptime" },
-];
-
-const WHATS_NEW = [
-  {
-    icon: Activity,
-    title: "Automatic price tallying",
-    desc: "Prices are reconciled across Yahoo Finance, Groww and Screener once per session and cached: no manual verification step.",
-  },
-  {
-    icon: Star,
-    title: "Favourites & guided tour",
-    desc: "Star your key stocks for a dedicated page, and use the interactive walkthrough to get productive in minutes.",
-  },
-  {
-    icon: Zap,
-    title: "Auto-refresh on reload",
-    desc: "Premium Plus members can force a live fetch on every page reload and watchlist switch, toggled from Profile.",
-  },
-
-  {
-    icon: Shield,
-    title: "Transparent missing data",
-    desc: "Whenever a price, volume, market-cap or P/E can't be fetched, you see a clear tooltip: Never a silent zero.",
+      "Install EquityIQ to your home screen for fast loads and offline access to last-known prices.",
   },
 ];
 
@@ -266,172 +216,43 @@ const Landing = () => {
       </nav>
 
       {/* Hero */}
-      <section className="relative pt-20 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6 overflow-hidden">
-        {/* Decorative gradient orbs */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute top-10 left-1/2 -translate-x-1/2 h-[320px] sm:h-[420px] w-[680px] max-w-[90vw] rounded-full bg-primary/15 blur-3xl" />
-          <div className="absolute -bottom-20 right-1/4 h-[200px] sm:h-[280px] w-[200px] sm:w-[280px] rounded-full bg-accent/10 blur-3xl" />
-        </div>
+      <section className="pt-24 sm:pt-32 md:pt-36 pb-16 sm:pb-20 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto text-center">
+          <h1 className="text-3xl leading-[1.12] sm:text-5xl md:text-6xl font-bold tracking-tight">
+            Indian equities, tracked in one workspace.
+          </h1>
 
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.h1
-            className="text-[2rem] leading-[1.1] sm:text-5xl md:text-6xl font-extrabold tracking-tight"
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            custom={1}
-          >
-            Your Stocks. <br className="hidden sm:block" />
-            Your Rules.{" "}
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Your Edge.</span>
-          </motion.h1>
+          <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            Watchlists, live NSE &amp; BSE prices, price triggers, fundamentals, and portfolio tracking across 7,500+ tickers.
+          </p>
 
-          <motion.p
-            className="mt-5 sm:mt-6 text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed px-1"
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            custom={2}
-          >
-            EquityIQ is the smarter way to manage and track all your stocks. Set custom price triggers, tag events,
-            build watchlists, track your portfolio performance, all in one clean, powerful dashboard.
-          </motion.p>
-
-          <motion.div
-            className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 max-w-sm sm:max-w-none mx-auto"
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            custom={3}
-          >
+          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-sm sm:max-w-none mx-auto">
             <Button
               size="lg"
-              className="w-full sm:w-auto px-6 sm:px-8 text-sm sm:text-base shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.97] transition-all"
-              onClick={() => navigate("/auth")}
+              className="w-full sm:w-auto px-7 text-sm sm:text-base"
+              onClick={() => navigate(user ? "/dashboard" : "/auth")}
             >
-              Start Free Trial <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 ml-2" />
+              {user ? "Open Dashboard" : "Get Started"} <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto px-6 sm:px-8 text-sm sm:text-base hover:bg-accent/10 active:scale-[0.97] transition-all"
+              className="w-full sm:w-auto px-7 text-sm sm:text-base"
               onClick={() => setDemoOpen(true)}
             >
-              <Eye className="h-4 w-4 sm:h-5 sm:w-5 mr-2" /> View Demo
+              <Eye className="h-4 w-4 mr-2" /> Interactive Demo
             </Button>
-            <Button
-              size="lg"
-              variant="ghost"
-              className="w-full sm:w-auto px-6 sm:px-8 text-sm sm:text-base active:scale-[0.97] transition-all"
-              onClick={() => {
-                document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
-              }}
-            >
-              See Features
-            </Button>
-          </motion.div>
-
-          <motion.p
-            className="mt-5 sm:mt-4 text-[11px] sm:text-xs text-muted-foreground px-2"
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            custom={4}
-          >
-            15 day free trial. No credit card required.
-          </motion.p>
-        </div>
-      </section>
-
-      {/* What's New */}
-      <section className="py-12 sm:py-14 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-8 sm:mb-10">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">What's new</h2>
-            <p className="mt-2 text-sm text-muted-foreground max-w-xl mx-auto px-2">
-              Recent updates to coverage, data accuracy and speed.
-            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {WHATS_NEW.map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-              >
-                <Card className="h-full border-border/60 bg-gradient-to-br from-card to-muted/30 hover:border-primary/40 transition-colors">
-                  <CardContent className="p-4 sm:p-5">
-                    <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
-                      <item.icon className="h-4.5 w-4.5 text-primary" />
-                    </div>
-                    <h3 className="font-semibold text-sm mb-1.5">{item.title}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats bar */}
-      <section className="border-y border-border bg-muted/50">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-8 sm:py-10 px-4 sm:px-6">
-          {STATS.map((s, i) => (
-            <motion.div
-              key={s.label}
-              className="text-center"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              custom={i}
-            >
-              <p className="text-2xl sm:text-3xl font-bold text-primary">{s.value}</p>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">{s.label}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Problem / Story */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6">
-        <div className="max-w-3xl mx-auto text-center">
-          <motion.h2
-            className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-          >
-            Stop juggling five apps to track your stocks
-          </motion.h2>
-          <motion.p
-            className="mt-5 sm:mt-6 text-muted-foreground text-base sm:text-lg leading-relaxed"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={1}
-          >
-            Prices in one app, alerts in a notes app, a spreadsheet for the watchlist and screenshots to share.{" "}
-            <span className="text-foreground font-semibold">EquityIQ brings everything into one place</span>: so you
-            spend less time managing tools and more time making decisions.
-          </motion.p>
         </div>
       </section>
 
       {/* Features Grid - Tabbed by Plan */}
-      <section id="features" className="py-10 sm:py-14 px-4 sm:px-6 bg-muted/30">
+      <section id="features" className="py-12 sm:py-16 px-4 sm:px-6 border-t border-border bg-muted/30">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-6 sm:mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Everything you need. Nothing you don't.</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Capabilities</h2>
             <p className="mt-2 text-sm text-muted-foreground max-w-xl mx-auto px-2">
-              Switch between plans to see exactly what each one includes.
+              Filter by plan to see what is included at each tier.
             </p>
           </div>
 
@@ -469,29 +290,22 @@ const Landing = () => {
               return (
                 <TabsContent key={tab} value={tab} className="mt-0">
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                    {filtered.map((f, i) => (
-                      <motion.div
-                        key={f.title}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.03, duration: 0.25 }}
-                      >
-                        <Card className="h-full border-border hover:border-primary/40 hover:shadow-md transition-all duration-200 group relative">
-                          {(f as any).badge && (
-                            <Badge className="absolute top-2 right-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-0 text-[9px]">
-                              <Crown className="h-2 w-2 mr-0.5" />
-                              {(f as any).badge}
-                            </Badge>
-                          )}
-                          <CardContent className="p-3 sm:p-4">
-                            <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center mb-2 group-hover:bg-primary/20 transition-colors">
-                              <f.icon className="h-4 w-4 text-primary" />
-                            </div>
-                            <h3 className="font-semibold text-sm mb-1">{f.title}</h3>
-                            <p className="text-[11px] text-muted-foreground leading-snug">{f.description}</p>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
+                    {filtered.map((f) => (
+                      <Card key={f.title} className="h-full border-border hover:border-primary/40 transition-colors relative">
+                        {(f as any).badge && (
+                          <Badge className="absolute top-2 right-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-0 text-[9px]">
+                            <Crown className="h-2 w-2 mr-0.5" />
+                            {(f as any).badge}
+                          </Badge>
+                        )}
+                        <CardContent className="p-3 sm:p-4">
+                          <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center mb-2">
+                            <f.icon className="h-4 w-4 text-primary" />
+                          </div>
+                          <h3 className="font-semibold text-sm mb-1">{f.title}</h3>
+                          <p className="text-[11px] text-muted-foreground leading-snug">{f.description}</p>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
                   {filtered.length === 0 && (
@@ -504,99 +318,43 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10 sm:mb-14">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">Get started in 60 seconds</h2>
-            <p className="mt-3 text-sm sm:text-base text-muted-foreground">No complicated setup.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {[
-              {
-                step: "01",
-                title: "Create your free account",
-                desc: "Sign up with your email and get 15 days of Pro-level access: Most features unlocked.",
-              },
-              {
-                step: "02",
-                title: "Build your watchlists",
-                desc: "Search from 5,000+ NSE & BSE stocks and add them to organized watchlists with tags and custom notes.",
-              },
-              {
-                step: "03",
-                title: "Set triggers & relax",
-                desc: "Configure price alerts and let EquityIQ notify you. Upgrade to Premium for price triggers, event tags, notes, and portfolio tracking.",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.step}
-                className="text-center group"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-              >
-                <div className="text-4xl sm:text-5xl font-extrabold text-primary/15 mb-2 sm:mb-3 group-hover:text-primary/25 transition-colors">
-                  {item.step}
-                </div>
-                <h3 className="font-semibold text-base sm:text-lg mb-1.5 sm:mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed px-2 sm:px-0">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Pricing */}
-      <section id="pricing" className="py-14 sm:py-20 px-4 sm:px-6">
+      <section id="pricing" className="py-14 sm:py-20 px-4 sm:px-6 border-t border-border">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10 sm:mb-14">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
-              Simple pricing. Serious value.
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Plans</h2>
             <p className="mt-3 text-sm sm:text-base text-muted-foreground px-2">
-              Start free for 15 days. Choose the plan that fits your trading style.
+              Monthly and yearly options across four tiers.
             </p>
 
             {/* Billing Cycle Toggle */}
-            <div className="flex items-center justify-center gap-1 mt-6 bg-muted rounded-full p-1 w-fit mx-auto relative">
+            <div className="flex items-center justify-center gap-1 mt-6 bg-muted rounded-full p-1 w-fit mx-auto">
               <button
                 onClick={() => setBillingCycle("monthly")}
-                className="relative z-10 px-5 py-1.5 rounded-full text-sm font-medium transition-colors"
-                style={{
-                  color: billingCycle === "monthly" ? "hsl(var(--primary-foreground))" : "hsl(var(--muted-foreground))",
-                }}
+                className={`px-5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  billingCycle === "monthly"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
               >
                 Monthly
               </button>
               <button
                 onClick={() => setBillingCycle("yearly")}
-                className="relative z-10 px-5 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5"
-                style={{
-                  color: billingCycle === "yearly" ? "hsl(var(--primary-foreground))" : "hsl(var(--muted-foreground))",
-                }}
+                className={`px-5 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                  billingCycle === "yearly"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
               >
                 Yearly
                 <Badge
                   variant="secondary"
-                  className="text-[10px] px-1.5 py-0 bg-green-500/20 text-green-600 dark:text-green-400 border-0"
+                  className="text-[10px] px-1.5 py-0 bg-primary-foreground/15 text-current border-0"
                 >
                   Save 17%
                 </Badge>
               </button>
-              <motion.div
-                className="absolute top-1 bottom-1 rounded-full bg-primary"
-                layout
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                style={{
-                  left: billingCycle === "monthly" ? "4px" : undefined,
-                  right: billingCycle === "yearly" ? "4px" : undefined,
-                  width: billingCycle === "monthly" ? "calc(50% - 6px)" : "calc(50% + 10px)",
-                }}
-              />
             </div>
           </div>
 
@@ -624,11 +382,11 @@ const Landing = () => {
                   ))}
                 </ul>
                 <Button
-                  className="w-full mt-6 active:scale-[0.97] transition-all"
+                  className="w-full mt-6"
                   variant="outline"
                   onClick={() => navigate("/auth")}
                 >
-                  Try for Free
+                  Get Started
                 </Button>
               </CardContent>
             </Card>
@@ -638,56 +396,20 @@ const Landing = () => {
               <CardContent className="p-6">
                 <h3 className="font-semibold text-lg">Pro</h3>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={billingCycle === "yearly" ? "50" : "5"}
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-4xl font-extrabold"
-                    >
-                      ${billingCycle === "yearly" ? "50" : "5"}
-                    </motion.span>
-                  </AnimatePresence>
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={billingCycle === "yearly" ? "/year" : "/month"}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="text-muted-foreground text-sm"
-                    >
-                      /{billingCycle === "yearly" ? "year" : "month"}
-                    </motion.span>
-                  </AnimatePresence>
+                  <span className="text-4xl font-extrabold">
+                    ${billingCycle === "yearly" ? "50" : "5"}
+                  </span>
+                  <span className="text-muted-foreground text-sm">
+                    /{billingCycle === "yearly" ? "year" : "month"}
+                  </span>
                 </div>
-                <AnimatePresence mode="wait">
-                  {billingCycle === "yearly" ? (
-                    <motion.p
-                      key="yearly-savings"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-xs text-green-600 dark:text-green-400 mt-1"
-                    >
-                      ~$4.17/mo, save $10/year
-                    </motion.p>
-                  ) : (
-                    <motion.p
-                      key="monthly-hint"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-xs text-muted-foreground mt-1"
-                    >
-                      or <strong>$50/year</strong> (save 17%)
-                    </motion.p>
-                  )}
-                </AnimatePresence>
+                {billingCycle === "yearly" ? (
+                  <p className="text-xs text-gain mt-1">~$4.17/mo, save $10/year</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    or <strong>$50/year</strong> (save 17%)
+                  </p>
+                )}
                 <ul className="mt-6 space-y-2.5">
                   {PRO_FEATURES.map((f) => (
                     <li key={f} className="flex items-center gap-2 text-sm">
@@ -703,7 +425,7 @@ const Landing = () => {
                   ))}
                 </ul>
                 <Button
-                  className="w-full mt-6 active:scale-[0.97] transition-all"
+                  className="w-full mt-6"
                   variant="outline"
                   onClick={() => navigate("/subscribe")}
                 >
@@ -713,65 +435,26 @@ const Landing = () => {
             </Card>
 
             {/* Premium */}
-            <Card className="border-primary ring-2 ring-primary/20 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-primary text-primary-foreground text-xs px-3">BEST VALUE</Badge>
-              </div>
+            <Card className="border-primary ring-1 ring-primary/30">
               <CardContent className="p-6">
                 <h3 className="font-semibold text-lg flex items-center gap-1.5">
                   Premium <Crown className="h-4 w-4 text-amber-500" />
                 </h3>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={billingCycle === "yearly" ? "200" : "20"}
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-4xl font-extrabold"
-                    >
-                      ${billingCycle === "yearly" ? "200" : "20"}
-                    </motion.span>
-                  </AnimatePresence>
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={billingCycle === "yearly" ? "/year-p" : "/month-p"}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="text-muted-foreground text-sm"
-                    >
-                      /{billingCycle === "yearly" ? "year" : "month"}
-                    </motion.span>
-                  </AnimatePresence>
+                  <span className="text-4xl font-extrabold">
+                    ${billingCycle === "yearly" ? "200" : "20"}
+                  </span>
+                  <span className="text-muted-foreground text-sm">
+                    /{billingCycle === "yearly" ? "year" : "month"}
+                  </span>
                 </div>
-                <AnimatePresence mode="wait">
-                  {billingCycle === "yearly" ? (
-                    <motion.p
-                      key="yearly-savings-p"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-xs text-green-600 dark:text-green-400 mt-1"
-                    >
-                      ~$16.67/mo, save $40/year
-                    </motion.p>
-                  ) : (
-                    <motion.p
-                      key="monthly-hint-p"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-xs text-muted-foreground mt-1"
-                    >
-                      or <strong>$200/year</strong> (save 17%)
-                    </motion.p>
-                  )}
-                </AnimatePresence>
+                {billingCycle === "yearly" ? (
+                  <p className="text-xs text-gain mt-1">~$16.67/mo, save $40/year</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    or <strong>$200/year</strong> (save 17%)
+                  </p>
+                )}
                 <ul className="mt-6 space-y-2.5">
                   <li className="flex items-center gap-2 text-sm font-medium">
                     <Check className="h-4 w-4 text-primary shrink-0" />
@@ -785,7 +468,7 @@ const Landing = () => {
                   ))}
                 </ul>
                 <Button
-                  className="w-full mt-6 shadow-lg shadow-primary/20 hover:shadow-xl active:scale-[0.97] transition-all"
+                  className="w-full mt-6"
                   onClick={() => navigate("/subscribe")}
                 >
                   Get Premium <ArrowRight className="h-4 w-4 ml-1" />
@@ -794,60 +477,24 @@ const Landing = () => {
             </Card>
 
             {/* Premium Plus */}
-            <Card className="border-border relative">
+            <Card className="border-border">
               <CardContent className="p-6">
                 <h3 className="font-semibold text-lg">Premium Plus</h3>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={billingCycle === "yearly" ? "400" : "40"}
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-4xl font-extrabold"
-                    >
-                      ${billingCycle === "yearly" ? "400" : "40"}
-                    </motion.span>
-                  </AnimatePresence>
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={billingCycle === "yearly" ? "/year-pp" : "/month-pp"}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="text-muted-foreground text-sm"
-                    >
-                      /{billingCycle === "yearly" ? "year" : "month"}
-                    </motion.span>
-                  </AnimatePresence>
+                  <span className="text-4xl font-extrabold">
+                    ${billingCycle === "yearly" ? "400" : "40"}
+                  </span>
+                  <span className="text-muted-foreground text-sm">
+                    /{billingCycle === "yearly" ? "year" : "month"}
+                  </span>
                 </div>
-                <AnimatePresence mode="wait">
-                  {billingCycle === "yearly" ? (
-                    <motion.p
-                      key="yearly-savings-pp"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-xs text-green-600 dark:text-green-400 mt-1"
-                    >
-                      ~$33.33/mo, save $80/year
-                    </motion.p>
-                  ) : (
-                    <motion.p
-                      key="monthly-hint-pp"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-xs text-muted-foreground mt-1"
-                    >
-                      or <strong>$400/year</strong> (save ~17%)
-                    </motion.p>
-                  )}
-                </AnimatePresence>
+                {billingCycle === "yearly" ? (
+                  <p className="text-xs text-gain mt-1">~$33.33/mo, save $80/year</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    or <strong>$400/year</strong> (save ~17%)
+                  </p>
+                )}
                 <ul className="mt-6 space-y-2.5">
                   <li className="flex items-center gap-2 text-sm font-medium">
                     <Check className="h-4 w-4 text-primary shrink-0" />
@@ -861,7 +508,7 @@ const Landing = () => {
                   ))}
                 </ul>
                 <Button
-                  className="w-full mt-6 active:scale-[0.97] transition-all"
+                  className="w-full mt-6"
                   variant="outline"
                   onClick={() => navigate("/subscribe")}
                 >
@@ -877,7 +524,7 @@ const Landing = () => {
       <footer className="border-t border-border py-10 px-4">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" />
+            <TrendingUp className="h-5 w-5 text-primary" />
             <span className="font-bold">
               Equity<span className="text-primary">IQ</span>
             </span>
