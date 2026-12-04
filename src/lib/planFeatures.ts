@@ -19,11 +19,11 @@ export const GUEST_FEATURES = [
   "Up to 20 stocks in 1 watchlist",
   "Basic price data (NSE & BSE)",
   "Automatic data verification (cross-checked once per session)",
-  "Transparent missing-data indicators — never a silent zero",
+  "Transparent missing-data indicators (no silent zeros)",
   "Filter stocks by data completeness",
   "Sign in with Google or email",
   "Light & dark mode",
-  "Mobile PWA  (Install to home screen)",
+  "Mobile PWA (Install to home screen)",
 ] as const;
 
 // Features Guest does NOT have (used for cross-out lists on Landing).

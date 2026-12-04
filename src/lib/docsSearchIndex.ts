@@ -154,8 +154,8 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     sectionLabel: "Favourites",
     kind: "step",
     title: "Favourites page",
-    body: "The Favourites page shows live prices for starred tickers and supports one-click removal.",
-    keywords: "favourites page live prices remove",
+    body: "The Favourites page loads cached prices immediately, refreshes live quotes every 5 seconds while visible, and supports one-click removal.",
+    keywords: "favourites page live prices auto refresh 5 seconds remove",
   },
   {
     section: "favourites",
@@ -180,16 +180,16 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     sectionLabel: "Alerts & email",
     kind: "step",
     title: "Smart Alerts",
-    body: "Smart Alerts flag 52-week breaks and volume spikes using rolling averages with cooldowns, so the same signal is not repeated.",
-    keywords: "smart alerts 52-week volume spike cooldown",
+    body: "Smart Alerts detect session high/low breaks and volume-flow spikes during market hours, with per-day deduplication and cooldowns.",
+    keywords: "smart alerts session high low volume spike cooldown",
   },
   {
     section: "alerts",
     sectionLabel: "Alerts & email",
     kind: "step",
     title: "Email opt-in",
-    body: "Digest emails respect the Email opt-in toggle in Profile, turning it off stops all digests.",
-    keywords: "digest email opt-in unsubscribe",
+    body: "Digest emails respect the Email opt-in toggle in Profile. Monthly Activity Reports (Premium and above) use an independent toggle in Profile.",
+    keywords: "digest email opt-in unsubscribe monthly activity report",
   },
 
   // Sharing

@@ -36,12 +36,12 @@ const TROUBLESHOOTING = [
     a: "Check the active filters (Data completeness, sector, price range) in the toolbar, a filter can hide rows. Clear all filters, then press Refresh Now. Duplicate tickers are merged automatically.",
   },
   {
-    q: "Prices look stale or a column shows “—”",
-    a: "Quotes only move while the Indian market is open (9:15 to 15:30 IST, Monday to Friday). Outside those hours the last traded values are shown. A “—” means the upstream feed does not publish that field for the instrument: indices, for example, have no volume or market cap.",
+    q: "Prices look stale or a column shows a dash",
+    a: "Quotes update while the Indian market is open (9:15 to 15:30 IST, Monday to Friday). Outside those hours, last traded values are shown. A dash means the upstream feed does not publish that field for the instrument: indices, for example, have no volume or market cap.",
   },
   {
     q: "Auto-refresh isn’t running",
-    a: "Auto-refresh every 5 seconds is a Premium Plus feature. Enable it in Profile → Preferences, keep the tab visible (polling pauses on hidden tabs to save quota), and make sure the market is open.",
+    a: "Dashboard 5-second auto-refresh is a Premium Plus feature. Enable it in Profile > Preferences, keep the tab visible (polling pauses on hidden tabs), and check that the market is open. The Favourites page refreshes every 5 seconds automatically while visible.",
   },
   {
     q: "I never received the verification email",
@@ -397,7 +397,8 @@ const Documentation = () => {
             <ul className="mt-5 space-y-1">
               <Step n="•">Star any row to pin it across every watchlist.</Step>
               <Step n="•">
-                The Favourites page shows live prices for starred tickers and supports one-click removal.
+                The Favourites page loads cached prices immediately, refreshes live quotes every 5 seconds while visible,
+                and supports one-click removal.
               </Step>
               <Step n="•">Favourites sync to your account, so they follow you to any device.</Step>
             </ul>
@@ -415,11 +416,12 @@ const Documentation = () => {
                 Price triggers fire when a stock crosses your upper or lower bound (Premium and above).
               </Step>
               <Step n="•">
-                Smart Alerts flag 52-week breaks and volume spikes using rolling averages with cooldowns, so the same
-                signal is not repeated.
+                Smart Alerts detect session high/low breaks and volume-flow spikes during market hours, with per-day
+                deduplication and cooldowns so the same signal is not repeated.
               </Step>
               <Step n="•">
-                Digest emails respect the Email opt-in toggle in Profile, turning it off stops all digests.
+                Digest emails respect the Email opt-in toggle in Profile. Monthly Activity Reports (Premium and above)
+                have an independent toggle in Profile.
               </Step>
             </ul>
           </section>

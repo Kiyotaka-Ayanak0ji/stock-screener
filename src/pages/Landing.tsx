@@ -122,7 +122,7 @@ const FEATURES = [
     icon: Compass,
     title: "Guided Onboarding",
     description:
-      "Interactive walkthrough for watchlists, filters, and favourites — replayable any time from Profile.",
+      "Interactive walkthrough for watchlists, filters, and favourites, replayable any time from Profile.",
   },
   {
     icon: Mail,

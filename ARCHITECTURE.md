@@ -22,10 +22,10 @@ Only `web` is exposed publicly in a typical deployment; `auth`, `rest` and
 
 ## Service responsibilities
 
-- **web** — presentation only. Reads `VITE_SUPABASE_URL` and
+- **web**: presentation only. Reads `VITE_SUPABASE_URL` and
   `VITE_SUPABASE_PUBLISHABLE_KEY` at build time. Holds no secrets; watchlists,
   columns and notes are encrypted client side before they leave the browser.
-- **functions** — one Deno function per capability:
+- **functions**: one Deno function per capability:
   - market data: `stock-proxy`, `groww-proxy`, `screener-search`,
     `sector-lookup`, `verify-stock-screener`, `upsert-stock-prices`,
     `seed-stock-universe`
@@ -33,22 +33,22 @@ Only `web` is exposed publicly in a typical deployment; `auth`, `rest` and
   - email: `auth-email-hook`, `send-transactional-email`,
     `send-monthly-reports`, `process-email-queue`, `handle-email-unsubscribe`
   - sharing and admin: `get-shared-watchlist`, `admin-users`
-- **db** — schema, RLS, `private.has_role()` for policy checks, `enqueue_email`
+- **db**: schema, RLS, `private.has_role()` for policy checks, `enqueue_email`
   and friends over pgmq, and the pg_cron jobs that pump the email queue and
   trigger the monthly report.
 
 ## Communication flow
 
 ```
-browser ──► reverse proxy ──► web (static SPA)
-                │
-                ├─► /auth/v1/*      ──► auth  ──► db
-                ├─► /rest/v1/*      ──► rest  ──► db  (RLS)
-                └─► /functions/v1/* ──► functions ──► db / external APIs
+browser -> reverse proxy -> web (static SPA)
+             |
+             +-> /auth/v1/*      -> auth -> db
+             +-> /rest/v1/*      -> rest -> db (RLS)
+             +-> /functions/v1/* -> functions -> db / external APIs
 
-auth ──(Send Email hook, signed)──► functions/auth-email-hook ──► db queue
-pg_cron ──► functions/process-email-queue ──► SMTP relay
-pg_cron ──► functions/send-monthly-reports ──► db queue
+auth (Send Email hook, signed) -> functions/auth-email-hook -> db queue
+pg_cron -> functions/process-email-queue -> SMTP relay
+pg_cron -> functions/send-monthly-reports -> db queue
 ```
 
 All inter service traffic is HTTP over the private network; the only external
@@ -71,7 +71,7 @@ each of those is optional.
 | web | `GET /healthz` | `200 ok` |
 | auth | `GET /auth/v1/health` | `200` JSON |
 | rest | `GET /rest/v1/` | `200` |
-| functions | `GET /functions/v1/stock-proxy?ticker=RELIANCE` | `200` JSON |
+| functions | `POST /functions/v1/stock-proxy` (`{"symbols":[{"ticker":"RELIANCE","exchange":"NSE"}]}`) | `200` JSON |
 | db | `pg_isready -U postgres` | exit code `0` |
 
 ## Startup order
