@@ -1,194 +1,97 @@
-# Deployment
+# Deployment guide
 
-Covers local development, Docker Compose, production Docker, a plain VPS,
-reverse proxying, HTTPS, backups, migrations, upgrades and rollback.
-No Lovable cloud service is required at any point.
+Deploy the static frontend and its compatible backend separately. The current managed project uses Lovable Cloud. Standalone deployment requires its own configured backend; changing frontend values alone does not install one.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the service map and startup order,
-and [MIGRATION.md](./MIGRATION.md) for moving an existing database.
+## Local development
 
-## 1. Local development
-
-```bash
-git clone <your-fork-url> equityiq
-cd equityiq
+```sh
 npm install
-cp .env.example .env        # defaults already point at a local stack
-npx supabase start          # db, auth, rest, functions on :54321
-./scripts/migrate.sh up     # baseline + versioned migrations
-npm run dev                 # http://localhost:8080
-```
-
-`npx supabase start` prints the anon key; copy it into
-`VITE_SUPABASE_PUBLISHABLE_KEY`. Email is captured locally by Mailpit
-(`docker compose up -d mail`, UI on <http://localhost:8025>) when
-`EMAIL_PROVIDER=smtp` and `SMTP_HOST=localhost`, `SMTP_PORT=1025`.
-
-## 2. Docker Compose
-
-```bash
 cp .env.example .env
-docker compose up -d --build
-./scripts/migrate.sh up
+npm run dev
 ```
 
-Services, ports and health checks are listed in ARCHITECTURE.md. Bring up the
-Supabase services from the [official self hosting compose
-file](https://supabase.com/docs/guides/self-hosting/docker) on the same Docker
-network, then point `VITE_SUPABASE_URL` at that gateway.
+In a standalone checkout, configure real public connection values before opening the app. For a local backend, run the compatible backend CLI with Docker and serve the functions separately. See Setup.md.
 
-## 3. Docker in production
+## Frontend container
 
-```bash
+The Dockerfile builds the Vite application with Node.js 20 and serves `dist/` with nginx. Public connection values are build arguments, not private secrets:
+
+```sh
 docker build \
-  --build-arg VITE_SUPABASE_URL=https://api.example.com \
-  --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=<anon-key> \
-  --build-arg VITE_SUPABASE_PROJECT_ID=<ref> \
+  --build-arg VITE_SUPABASE_URL=http://localhost:54321 \
+  --build-arg VITE_SUPABASE_PUBLISHABLE_KEY="$PUBLIC_BACKEND_KEY" \
+  --build-arg VITE_SUPABASE_PROJECT_ID=local \
   -t equityiq-web:latest .
-docker run -d --restart unless-stopped -p 8080:80 equityiq-web:latest
+docker run -d -p 8080:80 equityiq-web:latest
 ```
 
-The Vite variables are inlined at build time, so a change to any of them
-requires a rebuild, not just a restart.
+Use the actual reachable backend address for production. Rebuild after changing public connection values. `GET /healthz` checks frontend delivery, not database or authentication health.
 
-## 4. Self hosted VPS
+## Included Compose services
 
-1. Provision at least 2 vCPU / 4 GB RAM and a persistent disk (20 GB+).
-2. Install Docker and the compose plugin.
-3. Clone the repo, create `.env`, run the Supabase self hosting stack.
-4. `docker compose up -d --build && ./scripts/migrate.sh up`.
-5. Deploy the functions: `npx supabase functions deploy --project-ref <ref>`
-   (or mount `supabase/functions` into the self hosted edge runtime).
-6. Put a reverse proxy in front (next section) and enable HTTPS.
-
-## 5. Reverse proxy
-
-Caddy (automatic HTTPS):
-
-```caddy
-example.com {
-  handle /auth/v1/*      { reverse_proxy supabase-kong:8000 }
-  handle /rest/v1/*      { reverse_proxy supabase-kong:8000 }
-  handle /functions/v1/* { reverse_proxy supabase-kong:8000 }
-  handle                 { reverse_proxy web:80 }
-}
+```sh
+docker compose up -d --build
 ```
 
-nginx equivalent:
-
-```nginx
-server {
-  listen 443 ssl http2;
-  server_name example.com;
-  ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
-
-  location ~ ^/(auth|rest|functions)/v1/ { proxy_pass http://supabase-kong:8000; }
-  location / {
-    proxy_pass http://web:80;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  }
-}
-```
-
-Recommendations: terminate TLS at the proxy, forward `X-Forwarded-*`, enable
-gzip/brotli, and rate limit `/auth/v1/` and `/functions/v1/`.
-
-## 6. HTTPS
-
-Caddy issues and renews certificates automatically. With nginx use certbot:
-
-```bash
-certbot --nginx -d example.com -d www.example.com
-```
-
-After enabling HTTPS, set the auth Site URL and redirect allow list to the
-`https://` origin, and update the Google OAuth authorised origins to match.
-
-## 7. Environment variables
-
-Every variable, its default and its purpose are documented in
-[`.env.example`](./.env.example). Summary of the groups:
-
-| Group | Variables | Notes |
+| Service | Host port | Purpose |
 | --- | --- | --- |
-| Frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `VITE_SITE_URL` | Build time, public |
-| Database | `DATABASE_URL` | Used by `scripts/migrate.sh`, backups |
-| Branding | `SITE_NAME`, `SITE_URL`, `MAIL_FROM_DOMAIN`, `MAIL_SENDER_DOMAIN`, `MAIL_FROM_ADDRESS` | Function secrets |
-| Email | `EMAIL_PROVIDER`, `SMTP_*`, `RESEND_API_KEY`, `EMAIL_HTTP_URL`, `EMAIL_HTTP_TOKEN` | Provider is pluggable |
-| Auth hook | `SEND_EMAIL_HOOK_SECRET` | `v1,whsec_...` from the Send Email hook |
-| Integrations | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GROWW_API_TOKEN`, `MONTHLY_REPORT_CRON_SECRET` | All optional |
+| `web` | 8080 | Frontend served by nginx |
+| `db` | 5432 | PostgreSQL with a persistent volume |
+| `mail` | 1025 and 8025 | Local SMTP capture and Mailpit inbox |
 
-No secret is hard coded and no cloud URL is compiled into the app.
+This file does not include Auth, PostgREST, a gateway, or the Deno runtime. It is not a complete application deployment. Run the remaining compatible backend services separately and configure a common network. Do not run a second database on the same host port as a local backend stack.
 
-## 8. Backup strategy
+Replace development database credentials, keep database ports private in production, and do not use Mailpit as an external delivery service. `SMTP_HOST=mail`, port 1025, and TLS disabled apply only when the function runtime shares that Docker network.
 
-```bash
-# nightly logical backup
-pg_dump "$DATABASE_URL" -Fc -f /backups/equityiq-$(date +%F).dump
-# keep 30 days
-find /backups -name 'equityiq-*.dump' -mtime +30 -delete
+## Production backend
+
+1. Provision and configure the compatible services described in ARCHITECTURE.md.
+2. Review and test migrations using MIGRATION.md.
+3. Deploy functions and configure private runtime credentials.
+4. Configure email confirmation, Google OAuth, permitted redirect URLs, and email transport.
+5. Configure and verify required email schedules. Adapt environment-specific historical schedules before applying them.
+6. Place the gateway and frontend behind HTTPS; keep database access private.
+
+Managed backend CLI deployment and a self-hosted Deno runtime have different procedures. A managed project reference is not a deployment target for an arbitrary VPS.
+
+## Static hosts
+
+Build with `npm run build` and publish `dist/`. The included `vercel.json` supplies a rewrite for client-side routes. Other hosts need an equivalent fallback to `index.html` for application routes. Backend requests must reach the backend gateway, not the frontend fallback.
+
+## Configuration
+
+See Setup.md and `.env.example`. The example contains configuration suggestions, not production credentials. The runtime retains historical site and email defaults, so override branding explicitly. Private service credentials must never be compiled into the browser.
+
+The template's `MONTHLY_REPORT_CRON_SECRET` is not read by the current report function; its shared-secret check uses the `app_settings` record described in API.md.
+
+## Network and offline limits
+
+Live market feeds, Google sign-in, and Razorpay require network access. SMTP capture can work on a private network, but real external delivery requires a reachable relay. The frontend has no service worker, so full offline loading is not guaranteed.
+
+Deno functions import dependencies from remote package sources. Pre-cache or vendor required dependencies as part of an air-gapped deployment; the repository does not include a complete air-gapped distribution.
+
+## Backups and restore
+
+For an owner-controlled database connection:
+
+```sh
+pg_dump "$DATABASE_URL" -Fc -f /backups/equityiq.dump
 ```
 
-Back up storage bucket contents separately (`rsync`/`rclone` of the storage
-volume). Store at least one copy off host.
+Store backups privately, retain an off-host copy, and test restoration into an isolated compatible environment. Include identities, application records, storage objects if used, and configuration. A schema-only export does not preserve user data.
 
-## 9. Restore procedure
+For managed deployments, use supported backup/export controls rather than assuming direct database access.
 
-```bash
-createdb -T template0 equityiq_restore
-pg_restore -d equityiq_restore --no-owner /backups/equityiq-2026-08-01.dump
-# verify, then point DATABASE_URL at the restored database and re run migrations
-./scripts/migrate.sh up
-```
+## Upgrade and rollback
 
-## 10. Database migration workflow
+1. Back up and test restore before applying changes.
+2. Review migration differences, permissions, and scheduler destinations.
+3. Deploy the tested application revision and functions.
+4. Apply the chosen migration path and verify the resulting schema.
+5. Test sign-in, persisted watchlists, favourites refresh, profile preferences, and report delivery.
 
-- Baseline: `supabase/migrations/00000000000000_production_baseline.sql`,
-  idempotent and non destructive.
-- Versioned upgrades: `db/migrations/<version>_<name>.sql`.
-- Rollbacks: `db/migrations/rollback/<version>_down.sql`.
-- Bookkeeping: `public.schema_migrations` records applied versions and is
-  backfilled automatically for databases created before it existed, which is
-  how the previous schema version is detected.
+Keep previous images and function revisions. The available monthly-preference rollback removes only a migration ledger entry; it is not a full behavior rollback. See MIGRATION.md.
 
-```bash
-./scripts/migrate.sh status          # applied vs on disk
-./scripts/migrate.sh up              # apply pending, safe to re run
-./scripts/migrate.sh down 20260807120000
-```
+## Monitoring
 
-Migrations never drop columns that hold user preferences, so re running or
-rolling back cannot lose data.
-
-## 11. Upgrade workflow
-
-1. `pg_dump` the database (section 8).
-2. `git pull` and rebuild the web image.
-3. `./scripts/migrate.sh up`.
-4. Redeploy the edge functions.
-5. Restart `web`, then verify `/healthz` and a signed in page load.
-
-## 12. Rollback procedure
-
-1. Redeploy the previous web image tag and previous function revision.
-2. If the release contained a migration, run
-   `./scripts/migrate.sh down <version>`.
-3. Only if data is corrupt, restore the dump from section 9.
-
-## 13. Monitoring
-
-- Poll the health endpoints in ARCHITECTURE.md from your uptime monitor.
-- Track Postgres connections, slow queries and disk usage.
-- Alert on `email_send_log.status = 'failed'` and on non empty DLQ queues.
-- Alert on a growing `pgmq` queue depth, which means the cron pump has stopped.
-
-## 14. Logging
-
-- `web`: nginx access and error logs on stdout, collected by the container
-  runtime.
-- `functions`: `console.log`/`console.error` to the edge runtime log stream.
-- `db`: enable `log_min_duration_statement = 500ms` for slow query visibility.
-- Ship everything to your aggregator of choice (Loki, ELK, journald). Nothing
-  is written to a Lovable endpoint.
+Monitor frontend availability, authenticated data access, database connections and storage, function failures, queue depth, and delivery failures in `email_send_log`. A successful static health check alone does not establish end-to-end application health.
