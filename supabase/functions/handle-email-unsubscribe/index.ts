@@ -50,14 +50,15 @@ Deno.serve(async (req) => {
         });
       }
 
-      // Remove from suppressed emails
-      await supabase.from("suppressed_emails").delete().eq("email", email);
-
-      // Reset unsubscribe token (clear used_at so the link works again if they unsubscribe later)
-      await supabase
+      // Rotate before re-enabling delivery: previously issued links stay invalid.
+      const { error: rotateError } = await supabase
         .from("email_unsubscribe_tokens")
-        .update({ used_at: null })
+        .update({ token: crypto.randomUUID(), used_at: null })
         .eq("email", email);
+      if (rotateError) throw rotateError;
+
+      const { error: suppressionError } = await supabase.from("suppressed_emails").delete().eq("email", email);
+      if (suppressionError) throw suppressionError;
 
       return new Response(
         JSON.stringify({ success: true, message: "Successfully re-subscribed" }),
@@ -110,10 +111,20 @@ Deno.serve(async (req) => {
     }
 
     // Mark token as used
-    await supabase
+    const { data: claimed, error: claimError } = await supabase
       .from("email_unsubscribe_tokens")
       .update({ used_at: new Date().toISOString() })
-      .eq("id", tokenRecord.id);
+      .eq("id", tokenRecord.id)
+      .eq("token", token)
+      .is("used_at", null)
+      .select("id")
+      .maybeSingle();
+    if (claimError) throw claimError;
+    if (!claimed) {
+      return new Response(JSON.stringify({ error: "Invalid or expired token" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Add to suppressed emails
     await supabase.from("suppressed_emails").upsert(

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
+import { paymentSubscriptionDates } from "../_shared/paymentValidity.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -46,6 +47,13 @@ serve(async (req) => {
     }
 
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, payment_method, is_test } = await req.json();
+    if (typeof razorpay_order_id !== 'string' || !/^order_[A-Za-z0-9]+$/.test(razorpay_order_id) ||
+        typeof razorpay_payment_id !== 'string' || !/^pay_[A-Za-z0-9]+$/.test(razorpay_payment_id) ||
+        typeof razorpay_signature !== 'string' || !/^[a-f0-9]{64}$/.test(razorpay_signature)) {
+      return new Response(JSON.stringify({ error: 'Invalid payment details' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
 
     const RAZORPAY_KEY_ID = Deno.env.get('RAZORPAY_KEY_ID');
     const RAZORPAY_KEY_SECRET = Deno.env.get('RAZORPAY_KEY_SECRET');
@@ -83,7 +91,7 @@ serve(async (req) => {
     }
 
     const notes = order.notes || {};
-    if (notes.user_id && notes.user_id !== user.id) {
+    if (notes.user_id !== user.id) {
       return new Response(JSON.stringify({ error: 'Order does not belong to this user' }), {
         status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
@@ -118,8 +126,28 @@ serve(async (req) => {
       });
     }
 
-    const isYearly = plan === 'yearly' || plan === 'premium_yearly' || plan === 'premium_plus_yearly';
-    const subscriptionEnds = new Date(Date.now() + (isYearly ? 365 : 30) * 24 * 60 * 60 * 1000);
+    const paymentRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
+      headers: { 'Authorization': 'Basic ' + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`) },
+    });
+    const payment = await paymentRes.json();
+    if (!paymentRes.ok || payment.id !== razorpay_payment_id || payment.order_id !== order.id ||
+        payment.status !== 'captured' || payment.amount !== order.amount || payment.currency !== order.currency) {
+      return new Response(JSON.stringify({ error: 'Payment verification failed' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+    // Retries always produce the same end date, including after expiration.
+    const { startsAt, endsAt } = paymentSubscriptionDates(payment.created_at, plan);
+    const { data: existing, error: existingError } = await adminClient.from('user_subscriptions')
+      .select('plan, subscription_starts_at, subscription_ends_at, razorpay_order_id')
+      .eq('user_id', user.id).maybeSingle();
+    if (existingError) throw existingError;
+    if (existing && (existing.razorpay_order_id === order.id ||
+        (existing.subscription_starts_at && new Date(existing.subscription_starts_at) >= new Date(startsAt)))) {
+      return new Response(JSON.stringify({ success: true, plan: existing.plan, subscription_ends_at: existing.subscription_ends_at }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
 
     const { error: upsertError } = await adminClient
       .from('user_subscriptions')
@@ -127,8 +155,8 @@ serve(async (req) => {
         user_id: user.id,
         plan,
         status: 'active',
-        subscription_starts_at: new Date().toISOString(),
-        subscription_ends_at: subscriptionEnds.toISOString(),
+        subscription_starts_at: startsAt,
+        subscription_ends_at: endsAt,
         razorpay_payment_id,
         razorpay_order_id,
         payment_method: payment_method || 'razorpay',
@@ -144,7 +172,7 @@ serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ success: true, plan, subscription_ends_at: subscriptionEnds.toISOString() }), {
+    return new Response(JSON.stringify({ success: true, plan, subscription_ends_at: endsAt }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
   } catch (err) {

@@ -10,6 +10,7 @@
 // official exchange rather than a rough cached snapshot.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { getUserIdFromAuthHeader } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -437,7 +438,9 @@ function fieldsFromGroww(g: { volume: number; marketCap: number; pe: number }): 
 
 async function isDebugEnabled(
   sb: ReturnType<typeof createClient>,
+  authenticated: boolean,
 ): Promise<boolean> {
+  if (!authenticated) return false;
   try {
     const { data } = await sb
       .from("app_settings")
@@ -456,6 +459,8 @@ Deno.serve(async (req) => {
   }
 
   const startedAt = Date.now();
+  // Public quotes remain available; private diagnostics require a verified session.
+  const authenticated = Boolean(await getUserIdFromAuthHeader(req.headers.get("Authorization")));
   const sb = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -496,7 +501,7 @@ Deno.serve(async (req) => {
         ticker.toUpperCase(),
       );
     if (looksLikeIndex) {
-      if (await isDebugEnabled(sb)) {
+      if (await isDebugEnabled(sb, authenticated)) {
         await sb.from("verification_debug_logs").insert({
           ticker,
           exchange,
@@ -549,7 +554,7 @@ Deno.serve(async (req) => {
     if (!scraped) {
       errorMessage = "Could not verify against Screener or Google Finance";
       // Persist a debug row even on failure if the toggle is on.
-      if (await isDebugEnabled(sb)) {
+      if (await isDebugEnabled(sb, authenticated)) {
         await sb.from("verification_debug_logs").insert({
           ticker,
           exchange,
@@ -634,7 +639,7 @@ Deno.serve(async (req) => {
     if (upsertErr) {
       console.error("verify-stock-screener upsert error:", upsertErr);
       errorMessage = "Failed to persist verified data";
-      if (await isDebugEnabled(sb)) {
+      if (await isDebugEnabled(sb, authenticated)) {
         await sb.from("verification_debug_logs").insert({
           ticker,
           exchange,
@@ -661,7 +666,7 @@ Deno.serve(async (req) => {
     } catch (_) { /* non-fatal */ }
 
     // Persist the debug row for a successful run.
-    if (await isDebugEnabled(sb)) {
+    if (await isDebugEnabled(sb, authenticated)) {
       const finalFields: Record<string, boolean> = {
         price: scraped.price > 0,
         previousClose: scraped.previousClose > 0,
@@ -721,7 +726,7 @@ Deno.serve(async (req) => {
     console.error("verify-stock-screener error:", err);
     errorMessage = (err as Error)?.message || "Internal server error";
     try {
-      if (ticker && exchange && (await isDebugEnabled(sb))) {
+      if (ticker && exchange && (await isDebugEnabled(sb, authenticated))) {
         await sb.from("verification_debug_logs").insert({
           ticker,
           exchange,

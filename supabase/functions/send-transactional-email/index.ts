@@ -7,6 +7,7 @@ import { SmartAlertDigestEmail } from '../_shared/email-templates/smart-alert-di
 import { DailySummaryEmail } from '../_shared/email-templates/daily-summary.tsx'
 import { MonthlyActivityReportEmail } from '../_shared/email-templates/monthly-activity-report.tsx'
 import { SITE_NAME, SITE_URL, SENDER_DOMAIN, FROM_DOMAIN, FROM_HEADER } from '../_shared/site-config.ts'
+import { hasPremiumEntitlement } from '../_shared/premiumEntitlement.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -110,6 +111,25 @@ Deno.serve(async (req) => {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
+  }
+
+  // Saved browser preferences cannot authorize delivery of a paid alert.
+  if (template === 'price_trigger_digest') {
+    const { data: subscription, error: subscriptionError } = await supabaseAuth
+      .from('user_subscriptions')
+      .select('plan, status, subscription_ends_at')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    if (subscriptionError) {
+      return new Response(JSON.stringify({ error: 'Unable to verify subscription' }), {
+        status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    if (!hasPremiumEntitlement(subscription)) {
+      return new Response(JSON.stringify({ error: 'Premium access required' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
   }
 
   // Check suppression list

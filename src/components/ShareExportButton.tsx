@@ -15,16 +15,10 @@ import { toast } from "sonner";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import PremiumDialog from "@/components/PremiumDialog";
+import { generateShareToken } from "@/lib/shareToken";
 
 interface ShareExportButtonProps {
   tableRef: React.RefObject<HTMLDivElement>;
-}
-
-function generateToken(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let result = "";
-  for (let i = 0; i < 24; i++) { result += chars.charAt(Math.floor(Math.random() * chars.length)); }
-  return result;
 }
 
 const ShareExportButton = ({ tableRef }: ShareExportButtonProps) => {
@@ -87,7 +81,7 @@ const ShareExportButton = ({ tableRef }: ShareExportButtonProps) => {
     if (stocks.length === 0) { toast.error("No stocks to share"); return; }
     setIsExporting(true);
     try {
-      const token = generateToken();
+      const token = generateShareToken();
       const tickers = stocks.map(s => s.ticker);
       const stockSnapshot = stocks.map(s => ({
         ticker: s.ticker, name: s.name, exchange: s.exchange, price: s.price,
