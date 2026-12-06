@@ -1,4 +1,4 @@
-# EquityIQ — Backend API Reference
+# EquityIQ : Backend API Reference
 
 Complete reference for every database table, RPC function, and Edge Function in the
 backend (Supabase/Postgres + Deno Edge Functions), including request/response
@@ -22,7 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 2. [Database tables](#2-database-tables)
 3. [RPC functions](#3-rpc-functions)
 4. [Edge Functions](#4-edge-functions)
-5. [Frontend → backend usage matrix](#5-frontend--backend-usage-matrix)
+5. [Frontend and backend usage matrix](#5-frontend-and-backend-usage-matrix)
 
 ---
 
@@ -42,7 +42,7 @@ token, so authenticated functions need no manual header from the frontend.
 
 ### Standard error envelope
 
-Every Edge Function returns JSON errors in the same shape:
+Most functions return an `error` property on failure; exact response fields and statuses differ by endpoint:
 
 ```json
 { "error": "Unauthorized" }
@@ -54,8 +54,7 @@ Common statuses: `400` invalid input · `401` missing/invalid JWT ·
 ### Row-level security
 
 All tables have RLS enabled. Unless stated otherwise, user-owned rows are scoped
-with `user_id = auth.uid()`, so the frontend never filters by user manually for
-writes — but reads still pass `.eq("user_id", user.id)` for index efficiency.
+with `user_id = auth.uid()`, and frontend queries also scope user-owned reads and writes. Reads commonly pass `.eq("user_id", user.id)` for index efficiency.
 
 ---
 
@@ -74,9 +73,9 @@ User-facing profile record, auto-created on signup by the `handle_new_user` trig
 | `email_opt_in` | boolean | Gate for non-critical emails |
 | `created_at` / `updated_at` | timestamptz | |
 
-**Access:** owner read/write. No delete policy.
+**Access:** owner reads and updates, subject to deployed policies.
 
-**Read example** — `src/pages/Profile.tsx`
+**Read example** : `src/pages/Profile.tsx`
 
 ```ts
 const { data } = await supabase
@@ -122,7 +121,7 @@ price triggers, and the auto-refresh toggle.
 
 **Access:** owner read/write/insert. No delete.
 
-**Upsert example** — `src/contexts/StockContext.tsx`
+**Upsert example** : `src/contexts/StockContext.tsx`
 
 ```ts
 await supabase.from("user_preferences").upsert(
@@ -152,9 +151,9 @@ Named watchlists. Insert is guarded by the `enforce_watchlist_quota` trigger.
 | `is_default` | boolean | One default per user |
 
 **Quota (enforced in DB):** free/expired `1` · pro `5` · premium `20` ·
-premium plus `50` · legacy lifetime unlimited.
+premium plus `50` · lifetime interpreted as Premium Plus by the current client (50 watchlists); review historical database mappings before migration.
 
-**Create example** — `src/hooks/useWatchlists.ts`
+**Create example** : `src/hooks/useWatchlists.ts`
 
 ```ts
 const { data, error } = await supabase
@@ -190,7 +189,7 @@ with a 15-day trial.
 
 **Access:** owner read. Writes go through `razorpay-verify-payment` / `admin-users` (service role).
 
-**Read example** — `src/hooks/useSubscription.ts`
+**Read example** : `src/hooks/useSubscription.ts`
 
 ```ts
 const { data } = await supabase
@@ -226,7 +225,7 @@ Premium portfolio positions.
 | `buy_date` | date | |
 | `sector` | text | Filled from `sector_cache` / `sector-lookup` |
 
-**Insert example** — `src/hooks/usePortfolio.ts`
+**Insert example** : `src/hooks/usePortfolio.ts`
 
 ```ts
 await supabase.from("portfolio_holdings").insert({
@@ -245,7 +244,7 @@ await supabase.from("portfolio_holdings").insert({
 
 ### 2.6 `cached_stock_prices`
 
-Shared price cache (one row per ticker+exchange). Public read so guests see
+Shared price cache (one row per ticker and exchange). Public read so guests see
 prices instantly; writes only via `upsert-stock-prices`.
 
 | Column | Type |
@@ -257,7 +256,7 @@ prices instantly; writes only via `upsert-stock-prices`.
 | `market_cap`, `pe` | numeric |
 | `updated_at` | timestamptz |
 
-**Read example** — `src/contexts/StockContext.tsx`
+**Read example** : `src/contexts/StockContext.tsx`
 
 ```ts
 const { data } = await supabase
@@ -275,7 +274,7 @@ const { data } = await supabase
 }]
 ```
 
-**Used by:** `src/contexts/StockContext.tsx`, `src/hooks/usePortfolio.ts`, `src/pages/SharedWatchlist.tsx` (indirectly).
+**Used by:** `src/contexts/StockContext.tsx`, `src/hooks/usePortfolio.ts`, and `src/pages/Favourites.tsx`. Shared watchlists render saved snapshots.
 
 ---
 
@@ -292,7 +291,7 @@ Read-only public share links.
 | `stock_data` | jsonb | Frozen snapshot rendered on the share page |
 | `expires_at` | timestamptz | Nullable |
 
-**Create example** — `src/components/ShareExportButton.tsx`
+**Create example** : `src/components/ShareExportButton.tsx`
 
 ```ts
 await supabase.from("shared_watchlists").insert({
@@ -320,19 +319,19 @@ In-app ratings. Only approved reviews are publicly readable.
 | --- | --- | --- |
 | `rating` | integer | 1–5 |
 | `review` | text | Body |
-| `display_name`, `designation` | text | Shown on the landing page |
+| `display_name`, `designation` | text | Stored with the review |
 | `is_approved` | boolean | Moderation flag |
 
-**Insert example** — `src/components/ReviewDialog.tsx`
+**Insert example** : `src/components/ReviewDialog.tsx`
 
 ```ts
 await supabase.from("app_reviews").insert({
-  user_id: user.id, rating: 5, review: "Best screener UX.",
+  user_id: user.id, rating: 5, review: "Clear watchlist workflow.",
   display_name: "Ansik", designation: "Retail investor",
 });
 ```
 
-**Used by:** `src/components/ReviewDialog.tsx`, `src/pages/ProfileReviews.tsx`, `src/pages/Landing.tsx` (approved reviews).
+**Used by:** `src/components/ReviewDialog.tsx`, `src/pages/ProfileReviews.tsx`.
 
 ---
 
@@ -387,8 +386,7 @@ Diagnostics from `verify-stock-screener`: which source filled which field.
 
 ### 2.13 `stock_price_history`
 
-Append-only price points (`ticker`, `exchange`, `price`, `recorded_at`).
-Written by `upsert-stock-prices` during live market hours. Updates are denied.
+Legacy history table retained in the baseline. The current `upsert-stock-prices` function writes only `cached_stock_prices`. There is no history chart, import function, or snapshot job in the current application.
 
 ---
 
@@ -546,19 +544,19 @@ Prefer `supabase.functions.invoke()` from the frontend.
 
 | Function | Auth | Consumed by |
 | --- | --- | --- |
-| `stock-proxy` | public | `src/lib/growwApi.ts` → `StockContext` |
+| `stock-proxy` | public | `src/lib/growwApi.ts`, `StockContext`, and Favourites |
 | `screener-search` | public | `AddStockDialog`, `Portfolio`, `StockContext` |
-| `verify-stock-screener` | authenticated | `StockContext`, admin debug widget |
+| `verify-stock-screener` | no in-function session check; gateway configuration applies | `StockContext`, admin debug widget |
 | `sector-lookup` | authenticated | `usePortfolio` |
-| `upsert-stock-prices` | public (validated) | `StockContext` |
-| `groww-proxy` | authenticated | `src/lib/growwApi.ts` (fallback) |
+| `upsert-stock-prices` | authenticated or service caller | `StockContext` |
+| `groww-proxy` | authenticated | Separate authenticated Groww interface |
 | `get-shared-watchlist` | public | `SharedWatchlist` |
 | `razorpay-create-order` | authenticated | `Subscribe` |
 | `razorpay-verify-payment` | authenticated | `Subscribe` |
 | `send-transactional-email` | authenticated | `AuthContext`, `StockContext`, `SmartAlerts` |
 | `handle-email-unsubscribe` | public / authenticated | `Unsubscribe`, `Profile` |
-| `auth-email-hook` | Supabase hook | — (server) |
-| `process-email-queue` | service (cron) | — (server) |
+| `auth-email-hook` | Supabase hook | : (server) |
+| `process-email-queue` | service (cron) | : (server) |
 | `admin-users` | admin | `AdminDashboard` |
 | `seed-stock-universe` | admin-triggered | `SeedUniverseWidget` |
 
@@ -582,7 +580,7 @@ const { data } = await supabase.functions.invoke("stock-proxy", {
 });
 ```
 
-**Response** — keyed by `${exchange}_${ticker}`
+**Response** : keyed by `${exchange}_${ticker}`
 
 ```json
 {
@@ -599,7 +597,7 @@ const { data } = await supabase.functions.invoke("stock-proxy", {
 
 **Errors:** `400 { "error": "symbols array required" }`.
 
-**Used by:** `src/lib/growwApi.ts` (`fetchStockQuotes`) → `src/contexts/StockContext.tsx`
+**Used by:** `src/lib/growwApi.ts` (`fetchLivePrices`) → `src/contexts/StockContext.tsx`
 (manual **Refresh Now**, initial load, and the 5s Premium Plus auto-refresh loop).
 
 ---
@@ -661,7 +659,7 @@ const { data } = await supabase.functions.invoke("verify-stock-screener", {
 }
 ```
 
-**Response (index — short-circuits)**
+**Response (index : short-circuits)**
 
 ```json
 { "ticker": "BSE_250_LARGEMIDCAP_INDEX", "exchange": "BSE", "isIndex": true,
@@ -671,7 +669,7 @@ const { data } = await supabase.functions.invoke("verify-stock-screener", {
 **Errors:** `400 { "error": "Invalid ticker or exchange" }`, `500 { "error": "..." }`.
 
 **Used by:** `src/contexts/StockContext.tsx` (automatic once-per-session tally
-for stocks with missing fields) and `src/components/admin/VerificationDebugWidget.tsx`.
+for stocks with missing fields) and admin diagnostics.
 
 ---
 
@@ -700,8 +698,7 @@ Unauthenticated → `401 { "error": "Unauthorized" }`. Empty/invalid input → `
 
 ### 4.5 `upsert-stock-prices`
 
-Writes the shared price cache (max **200** rows per call) and appends
-`stock_price_history` points during live market hours.
+Writes the shared price cache, with at most **200** rows per call. Requires a valid user or service caller. Invalid ticker, exchange, or non-positive price rows are filtered. This endpoint has no market-hours gate and does not write historical chart points.
 
 **Request**
 
@@ -721,7 +718,7 @@ await supabase.functions.invoke("upsert-stock-prices", {
 **Response**
 
 ```json
-{ "ok": true, "upserted": 1 }
+{ "ok": true, "written": 1 }
 ```
 
 **Errors:** `400 { "error": "rows required" }`, `400 { "error": "too many rows (max 200)" }`.
@@ -743,9 +740,9 @@ const { data } = await supabase.functions.invoke("groww-proxy", {
 ```
 
 Actions: `quote` (`exchange`, `segment`, `trading_symbol`), `ltp` and `ohlc`
-(`segment`, `exchange_symbols` — comma-separated).
+(`segment`, `exchange_symbols` : comma-separated).
 
-**Response** — raw Groww payload
+**Response** : raw Groww payload
 
 ```json
 { "status": "SUCCESS", "payload": { "last_price": 3502.4, "day_change": 22.3, "volume": 1843200 } }
@@ -780,7 +777,7 @@ const { data } = await supabase.functions.invoke("get-shared-watchlist", { body:
 
 **Errors:** `400 Invalid token` · `404 Not found` · `410 Expired`.
 
-**Used by:** `src/pages/SharedWatchlist.tsx` (`/share/:token`).
+**Used by:** `src/pages/SharedWatchlist.tsx` (`/shared/:token`).
 
 ---
 
@@ -821,8 +818,7 @@ const { data } = await supabase.functions.invoke("razorpay-create-order", {
 
 ### 4.9 `razorpay-verify-payment` · authenticated
 
-Verifies the HMAC-SHA256 signature and activates the subscription (service role
-upsert on `user_subscriptions`, 30 or 365 days).
+Verifies the payment signature and retrieves the order from Razorpay to validate its owner, plan, and amount. The server-derived order details determine the subscription; client-submitted plan and amounts are not trusted.
 
 **Request**
 
@@ -951,7 +947,7 @@ template and calls `enqueue_email("auth_emails", …)`.
 }
 ```
 
-**Response:** `{}` on success — failures are logged and surfaced to Auth.
+**Response:** `{}` on success : failures are logged and surfaced to Auth.
 
 ---
 
@@ -962,12 +958,12 @@ Drains `auth_emails` then `transactional_emails`: leases with
 `delete_email`s on success, and `move_to_dlq`s on TTL expiry or retry exhaustion.
 Backs off by writing `email_send_state.retry_after_until` on provider `429`s.
 
-**Request:** `POST {}` with the service-role bearer, or with the `MONTHLY_REPORT_CRON_SECRET` when triggered by `pg_cron`. Recipients are selected on `profiles.monthly_report_opt_in` alone; the general `email_opt_in` switch does not affect it.
+**Request:** `POST {}` with a service-role bearer validated by the gateway. This worker does not accept the monthly-report secret and does not select monthly-report recipients. It processes queued messages.
 
 **Response**
 
 ```json
-{ "processed": 7, "sent": 6, "failed": 1, "dlq": 0 }
+{ "processed": 7 }
 ```
 
 ---
@@ -976,7 +972,7 @@ Backs off by writing `email_send_state.retry_after_until` on provider `429`s.
 
 Called with an explicit `fetch` and the user's access token from the admin dashboard.
 
-**List users** — `GET ?action=list`
+**List users** : `GET ?action=list`
 
 ```json
 {
@@ -992,7 +988,7 @@ Called with an explicit `fetch` and the user's access token from the admin dashb
 }
 ```
 
-**Update subscription** — `POST ?action=update-subscription`
+**Update subscription** : `POST ?action=update-subscription`
 
 ```json
 { "user_id": "8f0…", "plan": "premium_plus_yearly", "status": "active" }
@@ -1000,7 +996,7 @@ Called with an explicit `fetch` and the user's access token from the admin dashb
 
 → `{ "success": true }`
 
-**Delete user** — `POST ?action=delete` with `{ "user_id": "8f0…" }` → `{ "success": true }`
+**Delete user** : `POST ?action=delete` with `{ "user_id": "8f0…" }` → `{ "success": true }`
 
 **Errors:** `401 Unauthorized`, `403 Forbidden` (not admin), `400 Invalid user ID` /
 `Invalid plan or status` / `Unknown action`.
@@ -1011,13 +1007,13 @@ Called with an explicit `fetch` and the user's access token from the admin dashb
 
 ### 4.15 `seed-stock-universe` · admin-triggered
 
-**`?action=ingest`** — pulls the NSE/BSE master lists into `stock_universe`.
+**`?action=ingest`** : pulls the NSE/BSE master lists into `stock_universe`.
 
 ```json
 { "ok": true, "action": "ingest", "inserted": 4821, "updated": 137 }
 ```
 
-**`?action=process`** (default) — seeds the next chunk of stale tickers into the
+**`?action=process`** (default) : seeds the next chunk of stale tickers into the
 price cache and updates `seed_job_progress`.
 
 ```json
@@ -1030,31 +1026,55 @@ price cache and updates `seed_job_progress`.
 
 ---
 
-## 5. Frontend → backend usage matrix
+### 4.16 `send-monthly-reports`
+
+Separate report job, not the queue worker. Accepts a service caller, a confirmed admin session, or `x-cron-secret` matching the string stored in `app_settings.monthly_report_cron_secret`. The environment template variable `MONTHLY_REPORT_CRON_SECRET` is not read here.
+
+Recipients must have `profiles.monthly_report_opt_in=true`, eligible active Premium-or-above access, a confirmed email, and no suppression entry. General `email_opt_in` does not control this job.
+
+The current implementation reports account counts and cached movers for the previous month's label. It does not calculate historical trade returns or a complete activity ledger. It currently fetches only the first 1,000 Auth users and treats saved ticker/trigger fields as structured values, so validate report completeness against the deployment's actual serialized payloads before relying on its counts.
+
+```json
+{ "success": true, "period": "November 2026", "queued": 1, "skipped": 0 }
+```
+
+### 4.17 `user_favourites` persistence
+
+`FavouritesContext` stores ticker, name, exchange, index flag, optional provider symbols, and creation metadata in `user_favourites`, scoped to the current user. These are structured records, not an encrypted blob.
+
+The Favourites page reads `cached_stock_prices` and invokes `stock-proxy` with a symbols array. Responses use keys such as `NSE_RELIANCE`. Its visible-tab loop runs every 5 seconds, skips overlapping requests, and retains existing prices when a response is missing or invalid. It has no Premium Plus or market-hours check of its own.
+
+## 5. Frontend and backend usage matrix
 
 | Frontend page / module | Route | Tables | RPC (indirect) | Edge Functions |
 | --- | --- | --- | --- | --- |
-| `pages/Landing.tsx` | `/` | `app_reviews` | — | — |
-| `pages/Auth.tsx` | `/auth` | — | `handle_new_user`, `handle_new_subscription` | `auth-email-hook` |
+| `pages/Landing.tsx` | `/` | None | None | None |
+| `pages/Auth.tsx` | `/auth` | : | `handle_new_user`, `handle_new_subscription` | `auth-email-hook` |
 | `pages/Index.tsx` (dashboard) | `/dashboard` | `user_preferences`, `user_watchlists`, `cached_stock_prices` | `enforce_watchlist_quota` | `stock-proxy`, `screener-search`, `verify-stock-screener`, `upsert-stock-prices`, `send-transactional-email` |
-| `components/AddStockDialog.tsx` | — | — | — | `screener-search` |
-| `components/WatchlistManager.tsx` | — | `user_watchlists` | `enforce_watchlist_quota` | — |
-| `components/ShareExportButton.tsx` | — | `shared_watchlists` | — | — |
-| `components/SmartAlerts.tsx` | — | `profiles` | `enqueue_email` | `send-transactional-email` |
-| `pages/SharedWatchlist.tsx` | `/share/:token` | — | — | `get-shared-watchlist` |
-| `pages/Portfolio.tsx` | `/portfolio` | `portfolio_holdings`, `cached_stock_prices`, `sector_cache` | — | `sector-lookup`, `screener-search` |
-| `pages/Profile.tsx` | `/profile` | `profiles`, `user_preferences` | — | `handle-email-unsubscribe` |
-| `pages/ProfileSubscription.tsx` | `/profile/subscription` | `user_subscriptions` | — | — |
-| `pages/ProfilePassword.tsx` | `/profile/password` | — | — | — |
-| `pages/ProfileReviews.tsx` | `/profile/reviews` | `app_reviews`, `profiles` | — | — |
-| `pages/Subscribe.tsx` | `/subscribe` | `user_subscriptions` | — | `razorpay-create-order`, `razorpay-verify-payment` |
-| `pages/Unsubscribe.tsx` | `/unsubscribe` | — | — | `handle-email-unsubscribe` |
+| `components/AddStockDialog.tsx` | : | : | : | `screener-search` |
+| `components/WatchlistManager.tsx` | : | `user_watchlists` | `enforce_watchlist_quota` | : |
+| `components/ShareExportButton.tsx` | : | `shared_watchlists` | : | : |
+| `components/SmartAlerts.tsx` | : | `profiles` | `enqueue_email` | `send-transactional-email` |
+| `pages/SharedWatchlist.tsx` | `/shared/:token` | : | : | `get-shared-watchlist` |
+| `pages/Portfolio.tsx` | `/portfolio` | `portfolio_holdings`, `cached_stock_prices`, `sector_cache` | : | `sector-lookup`, `screener-search` |
+| `pages/Profile.tsx` | `/profile` | `profiles`, `user_preferences` | : | `handle-email-unsubscribe` |
+| `pages/ProfileSubscription.tsx` | `/profile/subscription` | `user_subscriptions` | : | : |
+| `pages/ProfilePassword.tsx` | `/profile/password` | : | : | : |
+| `pages/ProfileReviews.tsx` | `/profile/reviews` | `app_reviews`, `profiles` | : | : |
+| `pages/Subscribe.tsx` | `/subscribe` | `user_subscriptions` | : | `razorpay-create-order`, `razorpay-verify-payment` |
+| `pages/Unsubscribe.tsx` | `/unsubscribe` | : | : | `handle-email-unsubscribe` |
 | `pages/AdminDashboard.tsx` | `/admin` | `user_roles`, `stock_universe`, `seed_job_progress`, `verification_debug_logs` | `private.has_role` | `admin-users`, `seed-stock-universe`, `verify-stock-screener` |
-| `pages/FAQ.tsx`, `pages/Support.tsx` | `/faq`, `/support` | — | — | — |
-| `contexts/AuthContext.tsx` | — | `profiles` | `handle_new_user` | `send-transactional-email` |
-| `contexts/StockContext.tsx` | — | `user_preferences`, `cached_stock_prices` | — | `stock-proxy`, `screener-search`, `verify-stock-screener`, `upsert-stock-prices`, `send-transactional-email` |
-| `hooks/useSubscription.ts` | — | `user_subscriptions` | — | — |
-| `hooks/useWatchlists.ts` | — | `user_watchlists` | `enforce_watchlist_quota` | — |
-| `hooks/usePortfolio.ts` | — | `portfolio_holdings`, `cached_stock_prices`, `sector_cache` | — | `sector-lookup` |
-| `hooks/useAdminRole.ts` | — | `user_roles` | `private.has_role` | — |
-| `lib/growwApi.ts` | — | — | — | `stock-proxy`, `groww-proxy` |
+| `pages/FAQ.tsx`, `pages/Support.tsx` | `/faq`, `/support` | : | : | : |
+| `contexts/AuthContext.tsx` | : | `profiles` | `handle_new_user` | `send-transactional-email` |
+| `contexts/StockContext.tsx` | : | `user_preferences`, `cached_stock_prices` | : | `stock-proxy`, `screener-search`, `verify-stock-screener`, `upsert-stock-prices`, `send-transactional-email` |
+| `hooks/useSubscription.ts` | : | `user_subscriptions` | : | : |
+| `hooks/useWatchlists.ts` | : | `user_watchlists` | `enforce_watchlist_quota` | : |
+| `hooks/usePortfolio.ts` | : | `portfolio_holdings`, `cached_stock_prices`, `sector_cache` | : | `sector-lookup` |
+| `hooks/useAdminRole.ts` | : | `user_roles` | `private.has_role` | : |
+| `lib/growwApi.ts` | Not a route | None | None | `stock-proxy` |
+
+## Implementation limits
+
+The frontend persistence helper uses fixed-key XOR and base64. References to encrypted blobs describe that legacy format, not secure cryptographic encryption. Portfolio and favourite records are structured fields. Public read/write descriptions above must be checked against the deployed policies and current migration history before changing permissions. The consolidated baseline is not a complete substitute for later migrations.
+
+Legacy compatibility note: the baseline permits unlimited lifetime watchlists, while the current client limits Lifetime to 50. The client also interprets legacy `yearly` as Premium. Preserve and test these mappings during migration rather than presenting baseline quotas as universally identical to current client limits.

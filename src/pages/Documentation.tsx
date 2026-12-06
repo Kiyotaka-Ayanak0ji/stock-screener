@@ -37,7 +37,7 @@ const TROUBLESHOOTING = [
   },
   {
     q: "Prices look stale or a column shows a dash",
-    a: "Quotes update while the Indian market is open (9:15 to 15:30 IST, Monday to Friday). Outside those hours, last traded values are shown. A dash means the upstream feed does not publish that field for the instrument: indices, for example, have no volume or market cap.",
+    a: "Dashboard automatic updates run during market hours (9:15 to 15:30 IST, Monday to Friday). Favourites and manual refresh use separate refresh rules. A dash means a value is unavailable or not applicable; indices, for example, do not have traded volume or company market cap.",
   },
   {
     q: "Auto-refresh isn’t running",
@@ -45,7 +45,7 @@ const TROUBLESHOOTING = [
   },
   {
     q: "I never received the verification email",
-    a: "Check your spam or junk folder first. Use “Check Now” on the verification screen after confirming, or request a new link. Transactional emails also respect the Email opt-in toggle in your profile.",
+    a: "Check your spam or junk folder first. Use Check Now on the verification screen after confirming, or request a new link. Account verification emails are separate from optional digest notifications.",
   },
   {
     q: "Sign-up rejects my password",
@@ -61,7 +61,7 @@ const TROUBLESHOOTING = [
   },
   {
     q: "The published app is blank",
-    a: "The frontend environment variables were missing at build time. Set them and rebuild, Vite inlines them into the bundle, so changing them requires a fresh build.",
+    a: "Check the page error and frontend connection settings. Missing build-time settings are one possible cause. For a standalone installation, configure its public backend connection and rebuild. Managed project connection values are supplied by Lovable Cloud.",
   },
 ];
 
@@ -365,7 +365,7 @@ const Documentation = () => {
               <Step n="•">
                 Sort any column, and filter by sector, price band or data completeness (Complete vs Partial).
               </Step>
-              <Step n="•">Choose which columns are visible, the layout is stored per user and encrypted.</Step>
+              <Step n="•">Choose which columns are visible. The layout is saved to your account.</Step>
               <Step n="•">
                 Use <strong className="text-foreground">Refresh Now</strong> for an on-demand update; Premium Plus can
                 enable a 5-second auto-refresh that pauses when the tab is hidden or the market is closed.
@@ -395,7 +395,7 @@ const Documentation = () => {
               intro="One starred set shared across every watchlist."
             />
             <ul className="mt-5 space-y-1">
-              <Step n="•">Star any row to pin it across every watchlist.</Step>
+              <Step n="•">Star a stock to save it in your account-wide Favourites list.</Step>
               <Step n="•">
                 The Favourites page loads cached prices immediately, refreshes live quotes every 5 seconds while visible,
                 and supports one-click removal.
@@ -409,7 +409,7 @@ const Documentation = () => {
               id="alerts"
               icon={Bell}
               title="Alerts & email"
-              intro="Signals are deduplicated, so each condition notifies you once."
+              intro="Price thresholds, market alerts, and optional email summaries."
             />
             <ul className="mt-5 space-y-1">
               <Step n="•">
@@ -421,7 +421,7 @@ const Documentation = () => {
               </Step>
               <Step n="•">
                 Digest emails respect the Email opt-in toggle in Profile. Monthly Activity Reports (Premium and above)
-                have an independent toggle in Profile.
+                have an independent toggle and summarize account counts and cached stock movers.
               </Step>
             </ul>
           </section>
@@ -432,12 +432,12 @@ const Documentation = () => {
               id="sharing"
               icon={Share2}
               title="Sharing & export"
-              intro="Share a watchlist without requiring an account, or install the app locally."
+              intro="Read-only watchlist snapshots and image or PDF exports (Premium and above)."
             />
             <ul className="mt-5 space-y-1">
               <Step n="•">Export a watchlist as an image or PDF snapshot.</Step>
               <Step n="•">Generate a read-only share link that works without an account.</Step>
-              <Step n="•">Install the app to your home screen, it ships as a PWA on Android, iOS and desktop.</Step>
+              <Step n="•">Home-screen installation depends on browser support. Full offline loading is not guaranteed.</Step>
             </ul>
           </section>
 
@@ -445,8 +445,8 @@ const Documentation = () => {
             <SectionHeading
               id="self-hosting"
               icon={Terminal}
-              title="Self-hosting (Node.js)"
-              intro="Node.js 20 or later with npm and npx. No other package manager is required."
+              title="Development and self-hosting"
+              intro="Node.js 20 or later builds the React frontend. A separate compatible backend supplies accounts, data access, and Deno functions. The included containers do not install that complete backend."
             />
             <CodeBlock
               label="Local setup"
@@ -458,16 +458,15 @@ npm run lint         # eslint
 npm run test         # vitest`}
             />
             <CodeBlock
-              label="Backend deploy"
-              code={`npx supabase link --project-ref <project-ref>
-npx supabase db push
-npx supabase functions deploy`}
+              label="Owner-controlled database migrations"
+              code={`./scripts/migrate.sh status
+./scripts/migrate.sh up`}
             />
 
             <Callout>
-              Full architecture, environment variables and deployment steps live in{" "}
-              <code className="font-mono text-primary">Setup.md</code>, with the backend reference in{" "}
-              <code className="font-mono text-primary">API.md</code>.
+              The migration runner requires a private database connection and psql. Review MIGRATION.md before using it;
+              the baseline replaces policy and function definitions. Managed connections are supplied by Lovable Cloud.
+              Setup.md and DEPLOYMENT.md cover standalone configuration; API.md covers function contracts.
             </Callout>
           </section>
 

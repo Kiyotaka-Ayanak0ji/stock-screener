@@ -19,7 +19,7 @@ Stock watchlist, screening, alerts, and portfolio workspace for NSE, BSE, and SM
 
 EquityIQ tracks 7,500+ NSE, BSE, and SME tickers in one workspace:
 
-- Live price updates during IST market hours (09:15 to 15:30 IST, Monday to Friday) with cached fallback outside market hours.
+- Live price updates during IST market hours (09:15 to 15:30 IST, Monday to Friday) with cached values available when live data cannot be fetched. Favourites and manual refresh use separate refresh rules.
 - Automatic once-per-session quote reconciliation across Yahoo Finance, Groww, and Screener.
 - Multiple watchlists with custom columns, event tags, notes, and range filters (Price, Volume, Market Cap, P/E, and data completeness).
 - Dedicated Favourites list with cached hydration and 5-second live price auto-refresh.
@@ -27,7 +27,7 @@ EquityIQ tracks 7,500+ NSE, BSE, and SME tickers in one workspace:
 - Portfolio dashboard with holdings, live P&L, sector allocation, and diversity metrics.
 - Read-only share links, image/PDF exports, and installable PWA support.
 
-Every endpoint, secret, and sender identity is configured through environment variables so the project can be run locally or self-hosted without external platform lock-in. See [`.env.example`](.env.example), [ARCHITECTURE.md](ARCHITECTURE.md), and [DEPLOYMENT.md](DEPLOYMENT.md).
+The current installation uses Lovable Cloud. Standalone deployment requires a compatible backend and explicit configuration; some shared helpers retain historical defaults. See [`.env.example`](.env.example), [ARCHITECTURE.md](ARCHITECTURE.md), and [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Tech stack
 
@@ -97,7 +97,7 @@ New accounts start with a 15-day trial with Pro-level access.
 | **Premium Plus** | 50 | 100 | $40/mo or $400/yr |
 | **Lifetime** | 50 | 100 | Admin-assigned |
 
-Watchlist quotas are enforced in both the UI (`src/lib/planFeatures.ts`) and the database (`enforce_watchlist_quota`).
+The client uses these limits. Database quota enforcement also exists, but legacy plan mappings in the baseline differ; review API.md before migration.
 
 ## Architecture and documentation
 
@@ -110,7 +110,7 @@ Watchlist quotas are enforced in both the UI (`src/lib/planFeatures.ts`) and the
 
 ## Local development
 
-Prerequisites: Node.js 20+, npm 10+, and a local or hosted Supabase/Postgres instance.
+Prerequisites: Node.js 20+, npm 10+, and a compatible backend including Auth, the data API, PostgreSQL, and a Deno function runtime.
 
 ```sh
 git clone <your-repo-url> equityiq
@@ -138,7 +138,7 @@ The development server runs at `http://localhost:8080`.
 
 ## Database migrations
 
-The baseline schema lives in `supabase/migrations/00000000000000_production_baseline.sql`. It is idempotent and non-destructive, creating all application tables, RLS policies, grants, functions, and triggers without dropping existing data.
+The baseline schema lives in `supabase/migrations/00000000000000_production_baseline.sql`. It preserves table rows but replaces functions, policies, and triggers. Review later migrations and test a restore before applying it to an existing installation.
 
 Versioned upgrades live in `db/migrations/` with matching rollbacks in `db/migrations/rollback/`, tracked in `public.schema_migrations`:
 
@@ -154,11 +154,11 @@ Row data is exported and restored separately; see [MIGRATION.md](MIGRATION.md).
 
 - **Frontend**: build `npm run build` and deploy `dist/` to Vercel (`vercel.json` handles SPA rewrites), Netlify, Cloudflare Pages, or the included `Dockerfile` (nginx). Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_SUPABASE_PROJECT_ID` at build time.
 - **Backend**: apply migrations (`npx supabase db push` or `./scripts/migrate.sh up`), deploy Edge Functions (`npx supabase functions deploy`), and configure secrets and Auth redirect URLs.
-- **Containers**: run `docker compose up -d --build` for local Postgres, Mailpit SMTP, and the nginx-served frontend. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Containers**: the included Compose configuration starts PostgreSQL, Mailpit capture, and the nginx-served frontend. Auth, the data gateway, and functions must be supplied separately. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Security and privacy
 
-- User-specific payloads (watchlists, column visibility, notes, price triggers) are encrypted client-side before persistence.
+- The legacy watchlist, column, note, and trigger helper uses XOR-and-base64 obfuscation, not secure encryption. Favourites and holdings are structured records. Database access policies provide the primary ownership boundary.
 - Email verification is enforced before dashboard access.
 - Row Level Security (RLS) is enabled on every public table; roles are stored in `public.user_roles` and checked via `private.has_role`.
 - Payments are processed through Razorpay; card details never reach application servers.
