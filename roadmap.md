@@ -1,5 +1,12 @@
 # Documentation update
 
+# Weekly portfolio summary
+
+- [ ] Add a Pro-and-above dashboard summary backed by saved activity and market snapshots.
+- [ ] Connect NVIDIA NIM with the owner's key and an open-source model.
+- [ ] Add secure persistence, entitlement checks, and focused tests.
+- [ ] Apply, deploy, and verify with a signed-in account (backend currently paused).
+
 - [x] Verify current feature, refresh, report, and cache behavior against source.
 - [x] Correct repository setup, architecture, migration, deployment, and API guides.
 - [x] Align in-app documentation and search descriptions with verified behavior.
