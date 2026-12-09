@@ -2,10 +2,10 @@
 
 # Weekly portfolio summary
 
-- [ ] Add a Pro-and-above dashboard summary backed by saved activity and market snapshots.
-- [ ] Connect NVIDIA NIM with the owner's key and an open-source model.
+- [x] Add a Pro-and-above dashboard summary backed by saved activity and market snapshots.
+- [x] Connect NVIDIA NIM with the owner's key and an open-source model.
 - [ ] Add secure persistence, entitlement checks, and focused tests.
-- [ ] Apply, deploy, and verify with a signed-in account (backend currently paused).
+- [ ] Apply, deploy, and verify with a signed-in account (resume approved, but blocked by insufficient Cloud credits).
 
 - [x] Verify current feature, refresh, report, and cache behavior against source.
 - [x] Correct repository setup, architecture, migration, deployment, and API guides.
