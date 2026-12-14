@@ -16,6 +16,6 @@
 # Selected security fixes
 
 - [x] Fix selected application findings and add regression tests (14 tests passed).
-- [ ] Apply and verify five selected portfolio, alert, sharing, and stock-limit findings (backend is running again; waiting on the owner's go-ahead because the rules change access for existing accounts; SQL is saved in db/pending).
-- [ ] Deploy and verify the remaining changed security functions with signed-in accounts (waiting on the same go-ahead).
+- [x] Apply and verify the plan rules for portfolio, alerts, sharing, stock limits and expired accounts (checked with a temporary test account as trial, expired and Premium).
+- [x] Deploy the changed security functions and limit stock lookups to tracked or saved stocks.
 - [x] Verify source changes and update only selected finding statuses (seven fixed in code, five public-data findings classified as not applicable).
