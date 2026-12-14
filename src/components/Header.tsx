@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useLocation, useNavigate } from "react-router-dom";
 import AlertsPanel from "@/components/AlertsPanel";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const Header = () => {
   const { theme, toggleTheme } = useTheme();
@@ -39,7 +40,26 @@ const Header = () => {
               Equity<span className="text-primary">IQ</span>
             </h1>
           </button>
-          <div className="hidden sm:flex items-center gap-1.5 ml-4 px-3 py-1 rounded-full bg-secondary text-xs font-medium">
+          {/* Medium screens: a dot that shows the market status on hover or focus */}
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  data-testid="market-status-dot"
+                  className="hidden sm:flex lg:hidden items-center justify-center ml-3 h-6 w-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-label={isMarketOpen ? "Market open" : "Market closed"}
+                >
+                  <span className={`h-2.5 w-2.5 rounded-full ${isMarketOpen ? "bg-gain" : "bg-loss"}`} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {isMarketOpen ? "Market open. Prices are updating live." : "Market closed. Showing the last recorded prices."}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          {/* Large screens and up: the full status tab */}
+          <div data-testid="market-status-tab" className="hidden lg:flex items-center gap-1.5 ml-4 px-3 py-1 rounded-full bg-secondary text-xs font-medium">
             <Activity className={`h-3 w-3 ${isMarketOpen ? "text-gain" : "text-loss"}`} />
             <span className="text-secondary-foreground">
               {isMarketOpen ? "Market Open" : "Market Closed"}
