@@ -55,3 +55,25 @@ export function weeklyFacts(current: PortfolioSnapshot, baseline: PortfolioSnaps
   };
 }
 export type WeeklyFacts = ReturnType<typeof weeklyFacts>;
+export const WEEKLY_SUMMARY_MODELS = [
+  'nvidia/nemotron-3-ultra-550b-a55b',
+  'nvidia/nemotron-3.5-lightning-30b-a3b',
+  'nvidia/nemotron-3.5-super-vl-120b-a12b',
+  'google/gemma-3-12b-it',
+] as const;
+export type ModelAttemptResult =
+  | { ok: true; text: string }
+  | { ok: false; status?: number; details?: string; retryable: boolean };
+export async function generateWithModelFallback(
+  attempt: (model: string) => Promise<ModelAttemptResult>,
+  models: readonly string[] = WEEKLY_SUMMARY_MODELS,
+): Promise<{ ok: true; model: string; text: string } | { ok: false; status?: number; details?: string; retryable: boolean }> {
+  let lastFailure: { ok: false; status?: number; details?: string; retryable: boolean } = { ok: false, retryable: true };
+  for (const model of models) {
+    const result = await attempt(model);
+    if ('text' in result) return { ok: true, model, text: result.text };
+    lastFailure = result;
+    if (!result.retryable) break;
+  }
+  return lastFailure;
+}

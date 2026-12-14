@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
-import { hasWeeklySummaryAccess, summaryWeek, weeklyFacts, type PortfolioSnapshot } from '../../supabase/functions/_shared/weeklyPortfolio';
+import { generateWithModelFallback, hasWeeklySummaryAccess, summaryWeek, WEEKLY_SUMMARY_MODELS, weeklyFacts, type PortfolioSnapshot } from '../../supabase/functions/_shared/weeklyPortfolio';
 import { encryptSummary, decryptSummary } from '../../supabase/functions/_shared/summaryEncryption';
 import WeeklyPortfolioSummary from '../components/WeeklyPortfolioSummary';
 const mocks = vi.hoisted(() => ({ subscription: { plan: 'pro_monthly', status: 'active' } as { plan: string; status: string }, invoke: vi.fn() }));
@@ -56,5 +56,28 @@ describe('dashboard summary', () => {
     const { container } = render(<WeeklyPortfolioSummary />);
     expect(container.childElementCount).toBe(0);
     expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+});
+describe('NVIDIA model selection and fallback', () => {
+  it('uses nemotron-3-ultra-550b-a55b first and falls back to other models on retryable failures', async () => {
+    expect(WEEKLY_SUMMARY_MODELS[0]).toBe('nvidia/nemotron-3-ultra-550b-a55b');
+    expect(WEEKLY_SUMMARY_MODELS.length).toBeGreaterThan(1);
+    const tried: string[] = [];
+    const result = await generateWithModelFallback(async (model) => {
+      tried.push(model);
+      if (tried.length === 1) return { ok: false, status: 503, retryable: true };
+      return { ok: true, text: 'Fallback summary' };
+    });
+    expect(tried).toEqual([WEEKLY_SUMMARY_MODELS[0], WEEKLY_SUMMARY_MODELS[1]]);
+    expect(result).toEqual({ ok: true, model: WEEKLY_SUMMARY_MODELS[1], text: 'Fallback summary' });
+  });
+  it('stops immediately on auth or billing errors without trying fallback models', async () => {
+    const tried: string[] = [];
+    const result = await generateWithModelFallback(async (model) => {
+      tried.push(model);
+      return { ok: false, status: 401, retryable: false };
+    });
+    expect(tried).toEqual([WEEKLY_SUMMARY_MODELS[0]]);
+    expect(result).toEqual({ ok: false, status: 401, retryable: false });
   });
 });
