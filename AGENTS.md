@@ -8,3 +8,4 @@
 - Encrypt weekly financial snapshots and reports with per-user authenticated encryption, and claim one report per user and week in the database to prevent cross-account leaks and duplicate inference.
 - Record portfolio change metadata atomically through a holdings trigger, and never reconstruct unavailable historical prices from current quotes.
 - Resolve the AI model order from supabase/functions/_shared/aiModels.ts using server-saved settings, and treat a failed model as a skipped attempt, because one unavailable model must not fail a request or change saved data.
+- Send model prompts only through factsForModel and accept replies only through checkSummaryText in supabase/functions/_shared/weeklyPortfolio.ts, because saved names are user-controlled text and model output is untrusted.

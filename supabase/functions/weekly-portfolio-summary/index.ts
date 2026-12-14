@@ -87,14 +87,15 @@ Deno.serve(async (req) => {
     const { data: modelSettings, error: settingsError } = await db.from('ai_model_preferences').select('effort, custom_model').eq('user_id', userId).maybeSingle();
     if (settingsError) console.error('Could not read model settings, using the standard order');
     const models = modelOrder(modelSettings?.effort, modelSettings?.custom_model);
-    const deadline = Date.now() + 110_000;
+    // The first choice gets the longest wait, because the largest models take longer to reply.
+    const deadline = Date.now() + 135_000;
     const generated = await generateWithModelFallback(async (model): Promise<ModelAttemptResult> => {
       let response: Response;
       try {
         response = await fetch('https://connector-gateway.lovable.dev/udc_nvidia_nim/v1/chat/completions', {
           method: 'POST', headers: { Authorization: `Bearer ${gatewayKey}`, 'X-Connection-Api-Key': nimKey, 'Content-Type': 'application/json' },
           body: JSON.stringify({ model, stream: true, max_tokens: 2048, temperature: 0.3, messages }),
-          signal: AbortSignal.timeout(Math.max(5_000, Math.min(45_000, deadline - Date.now()))),
+          signal: AbortSignal.timeout(Math.max(5_000, Math.min(model === models[0] ? 70_000 : 40_000, deadline - Date.now()))),
         });
       } catch (err) {
         console.error('NVIDIA summary request failed', model, err instanceof Error ? err.message : 'Network error');
