@@ -6,6 +6,8 @@ interface CacheDependencies {
   fetchQuotes: (symbols: SymbolRequest[]) => Promise<Record<string, CacheRow>>;
   readCache: (symbols: SymbolRequest[]) => Promise<CacheRow[]>;
   writeCache: (rows: CacheRow[]) => Promise<void>;
+  /** Narrows the request to symbols this caller may refresh in the shared cache. */
+  allowedSymbols?: (request: Request, symbols: SymbolRequest[]) => Promise<SymbolRequest[]>;
 }
 
 export function createTrustedCacheHandler(deps: CacheDependencies, headers: Record<string, string>) {
@@ -20,15 +22,17 @@ export function createTrustedCacheHandler(deps: CacheDependencies, headers: Reco
       if (!Array.isArray(body?.rows) || body.rows.length === 0 || body.rows.length > 200) {
         return respond({ error: "Between 1 and 200 rows required" }, 400);
       }
-      const symbols: SymbolRequest[] = [];
+      let symbols: SymbolRequest[] = [];
       for (const row of body.rows) {
-        if (typeof row?.ticker !== "string" || !/^[A-Za-z0-9_.-]{1,30}$/.test(row.ticker) ||
+        if (typeof row?.ticker !== "string" || !/^[A-Za-z0-9&_.-]{1,30}$/.test(row.ticker) ||
           !["NSE", "BSE"].includes(row.exchange)) return respond({ error: "Invalid symbol" }, 400);
         if (!symbols.some(s => s.ticker === row.ticker && s.exchange === row.exchange)) {
           // Deliberately discard every caller-supplied price and metadata field.
           symbols.push({ ticker: row.ticker, exchange: row.exchange });
         }
       }
+      if (deps.allowedSymbols) symbols = await deps.allowedSymbols(req, symbols);
+      if (symbols.length === 0) return respond({ ok: true, written: 0 });
       const [quotes, existing] = await Promise.all([deps.fetchQuotes(symbols), deps.readCache(symbols)]);
       const rows: CacheRow[] = [];
       const number = (value: unknown, fallback = 0) =>

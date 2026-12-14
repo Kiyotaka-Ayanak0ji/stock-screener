@@ -15,6 +15,13 @@
       "when": 1797271602542,
       "tag": "0001_ai_model_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797276436566,
+      "tag": "0002_paid_plan_access_rules",
+      "breakpoints": true
     }
   ]
 }

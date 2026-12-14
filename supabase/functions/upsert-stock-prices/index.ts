@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getUserIdFromAuthHeader } from "../_shared/auth.ts";
 import { createTrustedCacheHandler } from "../_shared/trustedCache.ts";
+import { identifyCaller, knownTickers, savedTickers, serviceClient } from "../_shared/knownSymbols.ts";
+import { filterForUser } from "../_shared/symbolRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +17,19 @@ Deno.serve(createTrustedCacheHandler({
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (serviceKey && authHeader === `Bearer ${serviceKey}`) return true;
     return Boolean(await getUserIdFromAuthHeader(authHeader));
+  },
+  // A signed-in user can refresh the shared cache only for stocks the server
+  // already tracks, market indices, or stocks saved in their own account.
+  allowedSymbols: async (req, symbols) => {
+    const caller = await identifyCaller(req);
+    if (caller.trusted) return symbols;
+    if (!caller.userId) return [];
+    const sb = serviceClient();
+    const [known, saved] = await Promise.all([
+      knownTickers(sb, symbols.map(s => s.ticker)),
+      savedTickers(sb, caller.userId),
+    ]);
+    return filterForUser(symbols, known, saved);
   },
   fetchQuotes: async symbols => {
     const client = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");

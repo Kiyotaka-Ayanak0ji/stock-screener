@@ -105,8 +105,13 @@ Deno.serve(async (req) => {
 
     if (req.method === "POST" && action === "update-subscription") {
       const { userId, plan, status } = await req.json();
-      if (!userId) {
+      if (!userId || typeof userId !== "string") {
         return new Response(JSON.stringify({ error: "Invalid user ID" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      // Admins cannot change their own plan, so paid access and its limits
+      // cannot be self-granted. Another admin has to make that change.
+      if (userId === user.id) {
+        return new Response(JSON.stringify({ error: "You cannot change your own plan. Ask another admin." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
       const validPlans = [

@@ -8,7 +8,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const TICKER_RE = /^[A-Za-z0-9_\-.]{1,30}$/;
+const TICKER_RE = /^[A-Za-z0-9&_\-.]{1,30}$/;
 
 // Well-known Indian stock sectors as fallback
 const KNOWN_SECTORS: Record<string, string> = {
@@ -200,7 +200,19 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const sb = createClient(supabaseUrl, supabaseKey);
 
-    const limited = safeTickers.slice(0, 20);
+    // Sector lookups serve the portfolio only, so they are limited to stocks
+    // in the caller's own saved holdings.
+    const { data: owned } = await sb
+      .from("portfolio_holdings")
+      .select("ticker")
+      .eq("user_id", userId);
+    const ownedTickers = new Set((owned || []).map((h: { ticker: string }) => h.ticker));
+    const limited = [...new Set(safeTickers)].filter(t => ownedTickers.has(t)).slice(0, 20);
+    if (limited.length === 0) {
+      return new Response(JSON.stringify({}), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const results: Record<string, string> = {};
 
     // Step 1: Check sector_cache first

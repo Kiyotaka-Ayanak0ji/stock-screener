@@ -1,3 +1,5 @@
+import { identifyCaller, knownTickers, serviceClient } from "../_shared/knownSymbols.ts";
+import { filterForVisitor, sanitizeSymbols } from "../_shared/symbolRules.ts";
 // stock-proxy is a public endpoint — prices are public market data.
 
 const corsHeaders = {
@@ -744,11 +746,26 @@ Deno.serve(async (req) => {
   // Guest users on the dashboard need access to live prices.
 
   try {
-    const { symbols } = await req.json();
+    const body = await req.json().catch(() => null);
+    let symbols = sanitizeSymbols(body?.symbols);
 
-    if (!symbols || !Array.isArray(symbols) || symbols.length === 0) {
+    if (!symbols) {
       return new Response(JSON.stringify({ error: 'symbols array required' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Visitors who are not signed in can only look up stocks the server
+    // already tracks and market indices. Signed-in users and other backend
+    // functions can look up any well-formed symbol.
+    const caller = await identifyCaller(req);
+    if (!caller.trusted && !caller.userId) {
+      const known = await knownTickers(serviceClient(), symbols.map(s => s.ticker));
+      symbols = filterForVisitor(symbols, known);
+    }
+    if (symbols.length === 0) {
+      return new Response(JSON.stringify({}), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

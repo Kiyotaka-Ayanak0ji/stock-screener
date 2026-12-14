@@ -10,7 +10,8 @@
 // official exchange rather than a rough cached snapshot.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { getUserIdFromAuthHeader } from "../_shared/auth.ts";
+import { identifyCaller, knownTickers, savedTickers } from "../_shared/knownSymbols.ts";
+import { filterForUser, isIndexTicker } from "../_shared/symbolRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -460,7 +461,8 @@ Deno.serve(async (req) => {
 
   const startedAt = Date.now();
   // Public quotes remain available; private diagnostics require a verified session.
-  const authenticated = Boolean(await getUserIdFromAuthHeader(req.headers.get("Authorization")));
+  const caller = await identifyCaller(req);
+  const authenticated = Boolean(caller.userId);
   const sb = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -487,6 +489,20 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Visitors who are not signed in can only verify stocks the server already
+    // tracks. Shared cached prices are written only for signed-in users, and
+    // only for tracked stocks or stocks that user saved.
+    const known = caller.trusted ? new Set<string>() : await knownTickers(sb, [ticker]);
+    const tracked = caller.trusted || isIndexTicker(ticker) || known.has(ticker.toUpperCase());
+    if (!authenticated && !tracked) {
+      return new Response(JSON.stringify({ error: "Sign in to verify this stock" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const mayWriteCache = caller.trusted || (caller.userId !== null &&
+      filterForUser([{ ticker }], known, tracked ? new Set<string>() : await savedTickers(sb, caller.userId)).length > 0);
 
     // Indices (e.g. BSE_250_LARGEMIDCAP_INDEX, NIFTY50, ^BSESN) cannot be
     // verified against Screener.in — they have no company page, no Volume,
@@ -632,9 +648,9 @@ Deno.serve(async (req) => {
       updated_at: now,
     };
 
-    const { error: upsertErr } = await sb
-      .from("cached_stock_prices")
-      .upsert([row], { onConflict: "ticker,exchange" });
+    const { error: upsertErr } = mayWriteCache
+      ? await sb.from("cached_stock_prices").upsert([row], { onConflict: "ticker,exchange" })
+      : { error: null };
 
     if (upsertErr) {
       console.error("verify-stock-screener upsert error:", upsertErr);
@@ -659,11 +675,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    try {
-      await sb
-        .from("stock_price_history")
-        .insert({ ticker, exchange, price: scraped.price, recorded_at: now });
-    } catch (_) { /* non-fatal */ }
+    if (mayWriteCache) {
+      try {
+        await sb
+          .from("stock_price_history")
+          .insert({ ticker, exchange, price: scraped.price, recorded_at: now });
+      } catch (_) { /* non-fatal */ }
+    }
 
     // Persist the debug row for a successful run.
     if (await isDebugEnabled(sb, authenticated)) {

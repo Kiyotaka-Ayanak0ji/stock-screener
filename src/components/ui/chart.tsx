@@ -59,7 +59,14 @@ const ChartContainer = React.forwardRef<
 ChartContainer.displayName = "Chart";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([_, config]) => config.theme || config.color);
+  // This block is written as raw CSS, so only plain names and plain colour
+  // values are allowed in. Keys can come from saved user data (sector names).
+  const safeKey = /^[A-Za-z0-9_-]+$/;
+  const safeColor = /^[A-Za-z0-9#(),.%\s/-]+$/;
+  const colorConfig = Object.entries(config).filter(
+    ([key, config]) => safeKey.test(key) && (config.theme || config.color),
+  );
+  if (!safeKey.test(id)) return null;
 
   if (!colorConfig.length) {
     return null;
@@ -75,7 +82,7 @@ ${prefix} [data-chart=${id}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
     const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
+    return color && safeColor.test(color) ? `  --color-${key}: ${color};` : null;
   })
   .join("\n")}
 }
