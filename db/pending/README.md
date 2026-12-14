@@ -1,6 +1,6 @@
 # Pending selected security changes
 
-This SQL has not been applied. The backend was paused when the security fixes were prepared. Existing records are not changed by this migration.
+This SQL has not been applied. It was prepared while the backend was paused, and the backend is running again. The weekly summary tables that were kept here have been applied and removed from this directory. Existing records are not changed by this migration.
 
 After the owner approves resuming the backend, verify the current policies and plan mapping, apply the SQL through the managed migration tool, and test both eligible and ineligible accounts. Do not include this directory in the local migration runner until those checks pass.
 

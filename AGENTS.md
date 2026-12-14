@@ -7,3 +7,4 @@
 - Keep weekly-summary authorization, trusted quote aggregation, and NVIDIA calls server-side because browser subscription caches cannot grant paid access.
 - Encrypt weekly financial snapshots and reports with per-user authenticated encryption, and claim one report per user and week in the database to prevent cross-account leaks and duplicate inference.
 - Record portfolio change metadata atomically through a holdings trigger, and never reconstruct unavailable historical prices from current quotes.
+- Resolve the AI model order from supabase/functions/_shared/aiModels.ts using server-saved settings, and treat a failed model as a skipped attempt, because one unavailable model must not fail a request or change saved data.

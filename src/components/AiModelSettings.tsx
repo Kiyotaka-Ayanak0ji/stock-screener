@@ -58,8 +58,8 @@ export default function AiModelSettings() {
     mutationFn: (next: { effort: ModelEffort; customModel: string | null }) => call<ModelSettings>({ action: 'save', ...next }),
     onMutate: () => setFormError(''),
     onSuccess: data => { queryClient.setQueryData(key, data); toast.success('Model settings saved'); },
-    // A failed save leaves the saved settings and the screen as they were.
-    onError: (failure: Error) => { setFormError(failure.message); setCustomDraft(settings.data?.customModel ?? ''); },
+    // A failed save leaves the saved settings as they were and keeps what was typed.
+    onError: (failure: Error) => setFormError(failure.message),
   });
   const status = useMutation({ mutationFn: () => call<ModelStatus>({ action: 'status' }) });
 
