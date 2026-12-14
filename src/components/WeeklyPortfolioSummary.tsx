@@ -70,7 +70,7 @@ export default function WeeklyPortfolioSummary() {
           <div>
             <h2 id="weekly-summary-heading" className="text-base font-semibold text-foreground">Weekly portfolio summary</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              {result?.week ? `Week of ${date(result.week + 'T00:00:00+05:30')}` : 'Portfolio activity and saved market changes'}
+              {result?.week ? `Week of ${date(result.week + 'T00:00:00+05:30')}` : 'What changed in your portfolio and saved market data, explained on request'}
               {result?.report && ` · Prepared ${date(result.report.generatedAt)}`}
             </p>
           </div>
