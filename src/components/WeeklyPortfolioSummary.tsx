@@ -6,9 +6,10 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { hasWeeklySummaryAccess, type WeeklyFacts } from '../../supabase/functions/_shared/weeklyPortfolio';
+import { modelLabel } from '../../supabase/functions/_shared/aiModels';
 
-interface WeeklyReport { text: string; generatedAt: string; facts: WeeklyFacts }
-interface SummaryResponse { week: string; status: 'empty' | 'processing' | 'completed' | 'unknown'; facts?: WeeklyFacts; report?: WeeklyReport; error?: string }
+interface WeeklyReport { text: string; generatedAt: string; facts: WeeklyFacts; model?: string; fallbackFrom?: string }
+interface SummaryResponse { week: string; status: 'empty' | 'processing' | 'completed' | 'unknown' | 'failed'; retryable?: boolean; facts?: WeeklyFacts; report?: WeeklyReport; error?: string }
 
 export default function WeeklyPortfolioSummary() {
   const { user } = useAuth();
@@ -56,8 +57,9 @@ export default function WeeklyPortfolioSummary() {
 
   if (!user || subscriptionLoading || !eligible) return null;
   const facts = result?.report?.facts ?? result?.facts;
-  const processing = result?.status === 'processing';
-  const unknown = result?.status === 'unknown';
+  const retryable = !!result?.retryable || result?.status === 'failed';
+  const processing = result?.status === 'processing' && !retryable;
+  const unknown = result?.status === 'unknown' && !retryable;
   const date = (value: string) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
   const totalEvents = facts ? facts.activity.added + facts.activity.removed + facts.activity.changed : 0;
 
@@ -75,11 +77,11 @@ export default function WeeklyPortfolioSummary() {
           {!result?.report && (
             <Button variant="outline" size="sm" disabled={busy || unknown} onClick={() => void load(processing || !result ? 'read' : 'generate')}>
               {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : processing || !result ? <RefreshCw aria-hidden="true" /> : null}
-              {busy ? 'Preparing summary' : processing ? 'Check summary' : !result ? 'Try again' : 'Generate summary'}
+              {busy ? 'Preparing summary' : processing ? 'Check summary' : !result || retryable ? 'Try again' : 'Generate summary'}
             </Button>
           )}
         </div>
-        {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className={`mt-3 text-sm ${result ? 'text-muted-foreground' : 'text-destructive'}`}>{error}</p>}
         {result?.report ? (
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground max-w-4xl">{result.report.text}</p>
         ) : !error && (
@@ -97,7 +99,11 @@ export default function WeeklyPortfolioSummary() {
               <ul className="mt-2 space-y-1 list-disc pl-4">
                 <li>Saved portfolio changes and cached stock and index quotes, as of {date(facts.asOf)}.</li>
                 {facts.limitations.map(note => <li key={note}>{note}</li>)}
-                <li>Prepared with NVIDIA Nemotron. This summary is not investment advice.</li>
+                <li>
+                  {result?.report?.model ? `Prepared with ${modelLabel(result.report.model)} through NVIDIA NIM.` : 'Prepared with an open-source model through NVIDIA NIM.'}
+                  {result?.report?.fallbackFrom && ` ${modelLabel(result.report.fallbackFrom)} was unavailable, so the next model was used.`}
+                  {' '}This summary is not investment advice.
+                </li>
               </ul>
             </details>
           </div>

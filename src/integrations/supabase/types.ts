@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_model_preferences: {
+        Row: {
+          custom_model: string | null
+          effort: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          custom_model?: string | null
+          effort?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          custom_model?: string | null
+          effort?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_reviews: {
         Row: {
           created_at: string
@@ -212,6 +234,31 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolio_activity: {
+        Row: {
+          holding_id: string
+          id: string
+          occurred_at: string
+          operation: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          holding_id: string
+          id?: string
+          occurred_at?: string
+          operation: string
+          user_id: string
+        }
+        Update: {
+          holding_id?: string
+          id?: string
+          occurred_at?: string
+          operation?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       portfolio_holdings: {
         Row: {
           buy_date: string
@@ -249,6 +296,53 @@ export type Database = {
           ticker?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      portfolio_weekly_snapshots: {
+        Row: {
+          captured_at: string
+          encrypted_payload: string
+          snapshot_day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          encrypted_payload: string
+          snapshot_day: string
+          user_id: string
+        }
+        Update: {
+          captured_at?: string
+          encrypted_payload?: string
+          snapshot_day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      portfolio_weekly_summaries: {
+        Row: {
+          created_at: string
+          encrypted_payload: string | null
+          status: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          encrypted_payload?: string | null
+          status?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          encrypted_payload?: string | null
+          status?: string
+          user_id?: string
+          week_start?: string
         }
         Relationships: []
       }

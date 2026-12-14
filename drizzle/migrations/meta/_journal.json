@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797271516001,
+      "tag": "0000_weekly_portfolio_summary",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797271602542,
+      "tag": "0001_ai_model_preferences",
+      "breakpoints": true
+    }
+  ]
+}

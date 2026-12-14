@@ -69,7 +69,7 @@ describe('NVIDIA model selection and fallback', () => {
       return { ok: true, text: 'Fallback summary' };
     });
     expect(tried).toEqual([WEEKLY_SUMMARY_MODELS[0], WEEKLY_SUMMARY_MODELS[1]]);
-    expect(result).toEqual({ ok: true, model: WEEKLY_SUMMARY_MODELS[1], text: 'Fallback summary' });
+    expect(result).toEqual({ ok: true, model: WEEKLY_SUMMARY_MODELS[1], text: 'Fallback summary', attempts: [expect.objectContaining({ model: WEEKLY_SUMMARY_MODELS[0] })] });
   });
   it('stops immediately on auth or billing errors without trying fallback models', async () => {
     const tried: string[] = [];
@@ -78,6 +78,6 @@ describe('NVIDIA model selection and fallback', () => {
       return { ok: false, status: 401, retryable: false };
     });
     expect(tried).toEqual([WEEKLY_SUMMARY_MODELS[0]]);
-    expect(result).toEqual({ ok: false, status: 401, retryable: false });
+    expect(result).toEqual({ ok: false, status: 401, retryable: false, attempts: [{ model: WEEKLY_SUMMARY_MODELS[0], status: 401 }] });
   });
 });

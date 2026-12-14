@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL_EFFORT, EFFORT_MODEL_ORDER } from './aiModels.ts';
 export interface PaidSubscription { plan?: string | null; status?: string | null; subscription_ends_at?: string | null }
 const PAID_PLANS = ['monthly', 'pro_monthly', 'pro_yearly', 'premium_monthly', 'premium_yearly', 'yearly', 'annual', 'premium_plus_monthly', 'premium_plus_yearly'];
 export function hasWeeklySummaryAccess(sub: PaidSubscription | null, now = Date.now()): boolean {
@@ -55,25 +56,30 @@ export function weeklyFacts(current: PortfolioSnapshot, baseline: PortfolioSnaps
   };
 }
 export type WeeklyFacts = ReturnType<typeof weeklyFacts>;
-export const WEEKLY_SUMMARY_MODELS = [
-  'nvidia/nemotron-3-ultra-550b-a55b',
-  'nvidia/nemotron-3.5-lightning-30b-a3b',
-  'nvidia/nemotron-3.5-super-vl-120b-a12b',
-  'google/gemma-3-12b-it',
-] as const;
+export const WEEKLY_SUMMARY_MODELS = EFFORT_MODEL_ORDER[DEFAULT_MODEL_EFFORT];
 export type ModelAttemptResult =
   | { ok: true; text: string }
   | { ok: false; status?: number; details?: string; retryable: boolean };
+export interface ModelAttempt { model: string; status?: number }
+export type ModelFallbackResult =
+  | { ok: true; model: string; text: string; attempts: ModelAttempt[] }
+  | { ok: false; status?: number; details?: string; retryable: boolean; attempts: ModelAttempt[] };
+/** Tries each model in order. A model that fails is skipped, and a non-retryable failure stops the run. */
 export async function generateWithModelFallback(
   attempt: (model: string) => Promise<ModelAttemptResult>,
   models: readonly string[] = WEEKLY_SUMMARY_MODELS,
-): Promise<{ ok: true; model: string; text: string } | { ok: false; status?: number; details?: string; retryable: boolean }> {
+  shouldContinue: () => boolean = () => true,
+): Promise<ModelFallbackResult> {
+  const attempts: ModelAttempt[] = [];
   let lastFailure: { ok: false; status?: number; details?: string; retryable: boolean } = { ok: false, retryable: true };
   for (const model of models) {
-    const result = await attempt(model);
-    if ('text' in result) return { ok: true, model, text: result.text };
+    if (attempts.length && !shouldContinue()) break;
+    let result: ModelAttemptResult;
+    try { result = await attempt(model); } catch { result = { ok: false, retryable: true }; }
+    if (result.ok === true) return { ok: true, model, text: result.text, attempts };
+    attempts.push({ model, status: result.status });
     lastFailure = result;
     if (!result.retryable) break;
   }
-  return lastFailure;
+  return { ...lastFailure, attempts };
 }

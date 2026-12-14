@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import BottomNav from "@/components/BottomNav";
+import AiModelSettings from "@/components/AiModelSettings";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -409,6 +410,11 @@ const Profile = () => {
                 )}
               </CardContent>
             </Card>
+          </motion.div>
+
+          {/* AI model settings, Pro and above */}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.13 }}>
+            <AiModelSettings />
           </motion.div>
 
           {/* Linked sign-in methods */}
