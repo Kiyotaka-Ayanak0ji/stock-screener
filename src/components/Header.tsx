@@ -29,7 +29,7 @@ const Header = () => {
   return (
     <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           <button
             onClick={() => navigate("/")}
             className="flex items-center gap-1.5 sm:gap-2 rounded-md hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -47,7 +47,7 @@ const Header = () => {
                 <button
                   type="button"
                   data-testid="market-status-dot"
-                  className="hidden sm:flex lg:hidden items-center justify-center ml-3 h-6 w-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="hidden sm:flex lg:hidden shrink-0 items-center justify-center ml-1 h-6 w-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label={isMarketOpen ? "Market open" : "Market closed"}
                 >
                   <span className={`h-2.5 w-2.5 rounded-full ${isMarketOpen ? "bg-gain" : "bg-loss"}`} />
@@ -140,7 +140,7 @@ const Header = () => {
                 title="View Profile"
               >
                 <User className="h-3 w-3 text-primary" />
-                <span className="text-secondary-foreground font-medium truncate max-w-[120px]">
+                <span className="hidden lg:inline text-secondary-foreground font-medium truncate max-w-[120px]">
                   {profile?.display_name || user.email}
                 </span>
                 {isAdmin && (
