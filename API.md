@@ -99,8 +99,7 @@ await supabase
 ```
 
 **Used by:** `src/pages/Profile.tsx`, `src/pages/ProfileReviews.tsx`,
-`src/contexts/AuthContext.tsx`, `src/components/ReviewDialog.tsx`,
-`src/components/SmartAlerts.tsx` (opt-in check before digests).
+`src/contexts/AuthContext.tsx`, and `src/components/ReviewDialog.tsx`.
 
 ---
 
@@ -553,7 +552,7 @@ Prefer `supabase.functions.invoke()` from the frontend.
 | `get-shared-watchlist` | public | `SharedWatchlist` |
 | `razorpay-create-order` | authenticated | `Subscribe` |
 | `razorpay-verify-payment` | authenticated | `Subscribe` |
-| `send-transactional-email` | authenticated | `AuthContext`, `StockContext`, `SmartAlerts` |
+| `send-transactional-email` | authenticated | `AuthContext`, `StockContext` |
 | `handle-email-unsubscribe` | public / authenticated | `Unsubscribe`, `Profile` |
 | `auth-email-hook` | Supabase hook | : (server) |
 | `process-email-queue` | service (cron) | : (server) |
@@ -857,8 +856,8 @@ With `is_test: true` the signature is verified but no subscription is written:
 ### 4.10 `send-transactional-email` · authenticated
 
 Renders a React Email template and enqueues it via `enqueue_email`.
-Templates: `welcome`, `price_trigger_digest`, `smart_alert_digest`, `daily_summary`.
-The last three are **non-critical** and are dropped when `profiles.email_opt_in`
+Templates: `welcome`, `price_trigger_digest`, `daily_summary`, and `monthly_activity_report`.
+Price triggers and daily summaries are **non-critical** and are dropped when `profiles.email_opt_in`
 is `false` or the address is suppressed.
 
 **Request**
@@ -884,8 +883,8 @@ await supabase.functions.invoke("send-transactional-email", {
 **Errors:** `401 Unauthorized`, `400 { "error": "Unknown template" }`,
 `200 { "skipped": "opted_out" }` when the user disabled emails.
 
-**Used by:** `src/contexts/AuthContext.tsx` (welcome), `src/contexts/StockContext.tsx`
-(price triggers), `src/components/SmartAlerts.tsx` (smart alert digests).
+**Used by:** `src/contexts/AuthContext.tsx` (welcome) and `src/contexts/StockContext.tsx`
+(price triggers). Monthly reports are queued by `send-monthly-reports`.
 
 ---
 
@@ -1075,7 +1074,6 @@ The Favourites page reads `cached_stock_prices` and invokes `stock-proxy` with a
 | `components/AddStockDialog.tsx` | : | : | : | `screener-search` |
 | `components/WatchlistManager.tsx` | : | `user_watchlists` | `enforce_watchlist_quota` | : |
 | `components/ShareExportButton.tsx` | : | `shared_watchlists` | : | : |
-| `components/SmartAlerts.tsx` | : | `profiles` | `enqueue_email` | `send-transactional-email` |
 | `pages/SharedWatchlist.tsx` | `/shared/:token` | : | : | `get-shared-watchlist` |
 | `pages/Portfolio.tsx` | `/portfolio` | `portfolio_holdings`, `cached_stock_prices`, `sector_cache` | : | `sector-lookup`, `screener-search` |
 | `pages/Profile.tsx` | `/profile` | `profiles`, `user_preferences` | : | `handle-email-unsubscribe` |

@@ -69,9 +69,9 @@ export const WelcomeEmail = ({
               </td>
               <td style={{ width: '10px' }} />
               <td style={featureCard}>
-                <Text style={featureEmoji}>⚡</Text>
-                <Text style={featureTitle}>Smart alerts</Text>
-                <Text style={featureDesc}>Unusual moves, detected</Text>
+                <Text style={featureEmoji}>⭐</Text>
+                <Text style={featureTitle}>Favourites</Text>
+                <Text style={featureDesc}>Key stocks in one list</Text>
               </td>
             </tr>
           </table>

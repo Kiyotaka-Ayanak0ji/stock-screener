@@ -23,7 +23,6 @@ import {
   X,
   Briefcase,
   Filter,
-  Sparkles,
   Hand,
   Zap,
   Star,
@@ -85,13 +84,6 @@ const FEATURES = [
     description:
       "Share a read-only watchlist link or export your table as an image or PDF.",
     badge: "Premium",
-  },
-  {
-    icon: Sparkles,
-    title: "Smart Alerts",
-    description:
-      "Detects session high/low breaks and volume spikes during market hours, with per-day deduplication and cooldowns.",
-    badge: "Pro",
   },
   {
     icon: Filter,

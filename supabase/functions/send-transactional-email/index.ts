@@ -3,7 +3,6 @@ import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { WelcomeEmail } from '../_shared/email-templates/welcome.tsx'
 import { PriceTriggerDigestEmail } from '../_shared/email-templates/price-trigger-digest.tsx'
-import { SmartAlertDigestEmail } from '../_shared/email-templates/smart-alert-digest.tsx'
 import { DailySummaryEmail } from '../_shared/email-templates/daily-summary.tsx'
 import { MonthlyActivityReportEmail } from '../_shared/email-templates/monthly-activity-report.tsx'
 import { SITE_NAME, SITE_URL, SENDER_DOMAIN, FROM_DOMAIN, FROM_HEADER } from '../_shared/site-config.ts'
@@ -25,11 +24,6 @@ const EMAIL_TEMPLATES: Record<string, { component: React.ComponentType<any>; sub
     component: PriceTriggerDigestEmail,
     subject: (props: any) =>
       `🔔 ${props.alerts?.length || 1} price trigger${(props.alerts?.length || 1) > 1 ? 's' : ''} hit`,
-  },
-  smart_alert_digest: {
-    component: SmartAlertDigestEmail,
-    subject: (props: any) =>
-      `⚡ ${props.alerts?.length || 1} smart alert${(props.alerts?.length || 1) > 1 ? 's' : ''} detected`,
   },
   daily_summary: {
     component: DailySummaryEmail,
@@ -150,7 +144,7 @@ Deno.serve(async (req) => {
   // `monthly_activity_report` is governed by its own independent flag
   // (`monthly_report_opt_in`) and is NOT affected by the general email switch.
   // Every other non-critical template respects `email_opt_in`.
-  const NON_CRITICAL_TEMPLATES = ['price_trigger_digest', 'smart_alert_digest', 'daily_summary']
+  const NON_CRITICAL_TEMPLATES = ['price_trigger_digest', 'daily_summary']
   const INDEPENDENT_TEMPLATES: Record<string, string> = { monthly_activity_report: 'monthly_report_opt_in' }
   const prefColumn = INDEPENDENT_TEMPLATES[template] ?? (NON_CRITICAL_TEMPLATES.includes(template) ? 'email_opt_in' : null)
   if (prefColumn) {

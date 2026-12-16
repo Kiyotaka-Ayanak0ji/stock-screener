@@ -23,7 +23,7 @@ EquityIQ tracks 7,500+ NSE, BSE, and SME tickers in one workspace:
 - Automatic once-per-session quote reconciliation across Yahoo Finance, Groww, and Screener.
 - Multiple watchlists with custom columns, event tags, notes, and range filters (Price, Volume, Market Cap, P/E, and data completeness).
 - Dedicated Favourites list with cached hydration and 5-second live price auto-refresh.
-- Price triggers (upper/lower bounds) and Smart Alerts (session high/low breaks and volume-flow spikes with cooldowns and per-day deduplication).
+- User-defined price triggers with upper and lower bounds and optional email notifications.
 - Portfolio dashboard with holdings, live P&L, sector allocation, and diversity metrics.
 - Read-only share links, image/PDF exports, and installable PWA support.
 
@@ -60,7 +60,7 @@ The current installation uses Lovable Cloud. Standalone deployment requires a co
 - **Favourites**: star any ticker across watchlists and monitor live prices on `/favourites` with automatic 5-second refresh while the tab is visible.
 - **Watchlists and filtering**: sort any column, toggle column visibility, attach notes and event tags, and filter by Price, Volume, Market Cap, P/E, and data completeness.
 - **Stock detail sheet**: live OHLC, fundamentals (market cap, P/E, volume), personal notes, event tags, and quick actions.
-- **Price triggers and Smart Alerts**: email notifications for price crossings plus deduplicated session high/low breaks and volume spikes.
+- **Price triggers**: optional email notifications when a stock crosses a user-defined upper or lower bound.
 - **Weekly AI summary and portfolio insights**: an on-request explanation of the week's portfolio and market changes on the dashboard (paid Pro and above), with labeled, evidence-based insights beside it. A summary is prepared only when the user presses Generate summary. Neither gives buy or sell advice.
 - **AI model preferences**: effort level (Low, Medium, High), one optional custom model, and a model status check in Profile.
 - **Monthly Activity Report**: optional monthly summary email (Premium and above), toggled independently from general email notifications in Profile.

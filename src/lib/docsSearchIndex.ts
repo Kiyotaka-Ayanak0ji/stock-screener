@@ -1,4 +1,4 @@
-export type DocSearchKind = "section" | "step" | "command" | "issue" | "limit";
+export type DocSearchKind = "section" | "step" | "issue" | "limit";
 
 export interface DocSearchEntry {
   /** Section anchor id on the /docs page */
@@ -60,8 +60,8 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     sectionLabel: "Alerts & email",
     kind: "section",
     title: "Alerts & email",
-    body: "Price triggers, Smart Alerts and digest emails with deduplication.",
-    keywords: "notification digest smart alerts email opt-in",
+    body: "User-defined price triggers and optional digest emails.",
+    keywords: "notification digest price alerts email opt-in",
   },
   {
     section: "sharing",
@@ -71,15 +71,6 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     body: "Share links, PDF and image exports, and PWA installation.",
     keywords: "share export pdf image pwa install",
   },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "section",
-    title: "Development and self-hosting",
-    body: "Node.js builds the React frontend. A compatible backend supplies Auth, the data API, PostgreSQL, and Deno functions. Included containers are not a complete backend.",
-    keywords: "setup install deploy node npm npx supabase environment variables",
-  },
-
   // Getting started steps
   {
     section: "getting-started",
@@ -195,14 +186,6 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     section: "alerts",
     sectionLabel: "Alerts & email",
     kind: "step",
-    title: "Smart Alerts",
-    body: "Smart Alerts detect session high/low breaks and volume-flow spikes during market hours, with per-day deduplication and cooldowns.",
-    keywords: "smart alerts session high low volume spike cooldown",
-  },
-  {
-    section: "alerts",
-    sectionLabel: "Alerts & email",
-    kind: "step",
     title: "Email opt-in",
     body: "Digest emails respect Email opt-in. Monthly Activity Reports (Premium and above) use an independent toggle and summarize account counts and cached stock movers.",
     keywords: "digest email opt-in unsubscribe monthly activity report",
@@ -234,87 +217,6 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     keywords: "pwa install home screen mobile android ios",
   },
 
-  // Commands
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "npm install",
-    body: "Install project dependencies.",
-    keywords: "dependencies node_modules setup",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "npm run dev",
-    body: "Start the local dev server on http://localhost:8080.",
-    keywords: "development server vite local",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "npm run build",
-    body: "Create the production bundle in dist/.",
-    keywords: "build production bundle dist",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "npm run preview",
-    body: "Serve the production build locally.",
-    keywords: "preview serve production",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "npm run lint",
-    body: "Run eslint across the project.",
-    keywords: "lint eslint code style",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "npm run test",
-    body: "Run the vitest test suite.",
-    keywords: "test vitest unit tests",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "Standalone backend setup",
-    body: "Supply Auth, a data API, PostgreSQL, and a Deno function runtime. Lovable Cloud manages the current project's connection.",
-    keywords: "supabase link project ref backend cli",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "./scripts/migrate.sh status",
-    body: "Inspect migration versions for an owner-controlled database. Requires a database connection and psql.",
-    keywords: "database migration push schema sql",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "command",
-    title: "./scripts/migrate.sh up",
-    body: "Reapply the baseline and pending upgrades. Review MIGRATION.md first: this changes function and policy definitions.",
-    keywords: "edge functions deploy serverless",
-  },
-  {
-    section: "self-hosting",
-    sectionLabel: "Self-hosting",
-    kind: "step",
-    title: "Setup.md and API.md",
-    body: "Full architecture, environment variables and deployment steps live in Setup.md, with the backend reference in API.md.",
-    keywords: "docs setup api env environment variables deployment vercel",
-  },
 ];
 
 /** Troubleshooting entries are indexed from the page so answers stay in one place. */
@@ -351,7 +253,6 @@ export function searchDocs(entries: DocSearchEntry[], rawQuery: string): DocSear
         else if (keywords.includes(term)) score += 2;
         else score += 1;
       }
-      if (entry.kind === "command") score += 1;
       return { entry, score };
     })
     .filter((x): x is { entry: DocSearchEntry; score: number } => x !== null)

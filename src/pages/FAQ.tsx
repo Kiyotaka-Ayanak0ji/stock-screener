@@ -28,8 +28,8 @@ const FAQ_GROUPS: Array<{ id: string; title: string; items: FaqItem[] }> = [
               </li>
               <li>
                 <strong className="text-foreground">Pro ($5/mo or $50/yr)</strong>: Up to 5 watchlists × 20
-                stocks, column customization, real-time updates, Smart Alerts, Favourites, and the weekly AI
-                summary with AI model preferences.
+                stocks, column customization, real-time updates, Favourites, and the weekly AI summary with
+                AI model preferences.
               </li>
               <li>
                 <strong className="text-foreground">Premium ($20/mo or $200/yr)</strong>: Up to 20 watchlists
@@ -48,12 +48,12 @@ const FAQ_GROUPS: Array<{ id: string; title: string; items: FaqItem[] }> = [
       },
       {
         q: "What do I get during the 15-day free trial?",
-        a: "During your trial, you unlock Pro access: multiple watchlists, column customization, real-time price updates, Smart Alerts, and mobile swipe gestures with Undo. The weekly AI summary starts with a paid Pro plan. Premium features like the stock detail sheet, price triggers, event tags, notes, sharing, and portfolio analytics remain exclusive to Premium subscribers.",
+        a: "During your trial, you unlock Pro access: multiple watchlists, column customization, real-time price updates, and mobile swipe gestures with Undo. The weekly AI summary starts with a paid Pro plan. Premium features like the stock detail sheet, price triggers, event tags, notes, sharing, and portfolio analytics remain exclusive to Premium subscribers.",
       },
       {
         q: "What's included in the Pro plan?",
         plan: "Pro",
-        a: "Pro includes up to 5 watchlists with 20 stocks each, real-time NSE and BSE price updates, column visibility customization, Smart Alerts, mobile swipe gestures with Undo, the Favourites page, and the weekly AI summary with AI model preferences.",
+        a: "Pro includes up to 5 watchlists with 20 stocks each, real-time NSE and BSE price updates, column visibility customization, mobile swipe gestures with Undo, the Favourites page, and the weekly AI summary with AI model preferences.",
       },
       {
         q: "What's included in the Premium plan?",
@@ -78,11 +78,6 @@ const FAQ_GROUPS: Array<{ id: string; title: string; items: FaqItem[] }> = [
       {
         q: "Which stock exchanges are supported?",
         a: "EquityIQ tracks stocks listed on NSE (National Stock Exchange) and BSE (Bombay Stock Exchange), covering 7,500+ Indian equities including SME and small-cap stocks.",
-      },
-      {
-        q: "What are Smart Alerts?",
-        plan: "Pro",
-        a: "Smart Alerts scan your watchlist during live market hours for meaningful events, strict session-high and session-low breaks, and unusual volume-flow spikes. Each event fires once per day per ticker with built-in cooldowns, so the same event is not repeated. Email digests respect the Email Opt-In toggle in your Profile. Smart Alerts are included with Pro, Premium, and Premium Plus plans.",
       },
       {
         q: "How do price triggers work?",

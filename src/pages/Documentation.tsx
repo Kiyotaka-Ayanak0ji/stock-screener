@@ -10,7 +10,6 @@ import {
   Bell,
   Share2,
   Wrench,
-  Terminal,
   Info,
   Search,
   X,
@@ -19,7 +18,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DOC_SEARCH_INDEX, buildTroubleshootingEntries, searchDocs, type DocSearchEntry } from "@/lib/docsSearchIndex";
-import { CodeBlock } from "@/components/docs/CodeBlock";
 
 
 const SECTIONS = [
@@ -30,7 +28,6 @@ const SECTIONS = [
   { id: "privacy", label: "Data & privacy" },
   { id: "alerts", label: "Alerts & email" },
   { id: "sharing", label: "Sharing & export" },
-  { id: "self-hosting", label: "Self-hosting" },
   { id: "troubleshooting", label: "Troubleshooting" },
 ];
 
@@ -117,7 +114,6 @@ const Callout = ({ children }: { children: React.ReactNode }) => (
 const KIND_LABEL: Record<DocSearchEntry["kind"], string> = {
   section: "Section",
   step: "Guide",
-  command: "Command",
   issue: "Fix",
   limit: "Limits",
 };
@@ -266,8 +262,7 @@ const Documentation = () => {
           >
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">EquityIQ documentation</h1>
             <p className="mt-3 max-w-2xl text-base text-muted-foreground leading-relaxed">
-              Reference for the screener, watchlists, favourites, alerts, sharing and self-hosting, plus fixes for
-              common issues.
+              Reference for watchlists, favourites, portfolio summaries, alerts and sharing, plus fixes for common issues.
             </p>
 
             {/* Search */}
@@ -281,7 +276,7 @@ const Documentation = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onSearchKeyDown}
-                placeholder="Search commands, errors and setup steps"
+                placeholder="Search features, plan limits and fixes"
                 className="w-full rounded-xl border border-border bg-card/60 py-3 pl-11 pr-24 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40 transition-colors"
               />
               {query ? (
@@ -305,7 +300,7 @@ const Documentation = () => {
                 <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-xl border border-border bg-popover shadow-xl">
                   {results.length === 0 ? (
                     <p className="px-4 py-5 text-sm text-muted-foreground">
-                      No matches for “{query.trim()}”. Try a command like <span className="font-mono">npm run dev</span>{" "}
+                      No matches for “{query.trim()}”. Try a feature such as <span className="font-mono">Favourites</span>{" "}
                       or a keyword like <span className="font-mono">verification</span>.
                     </p>
                   ) : (
@@ -324,9 +319,7 @@ const Documentation = () => {
                                 {KIND_LABEL[r.kind]}
                               </span>
                               <span
-                                className={`text-sm font-medium ${
-                                  r.kind === "command" ? "font-mono" : ""
-                                } text-foreground`}
+                                className="text-sm font-medium text-foreground"
                               >
                                 {r.title}
                               </span>
@@ -499,15 +492,11 @@ const Documentation = () => {
               id="alerts"
               icon={Bell}
               title="Alerts & email"
-              intro="Price thresholds, market alerts, and optional email summaries."
+              intro="User-defined price thresholds and optional email summaries."
             />
             <ul className="mt-5 space-y-1">
               <Step n="•">
                 Price triggers fire when a stock crosses your upper or lower bound (Premium and above).
-              </Step>
-              <Step n="•">
-                Smart Alerts detect session high/low breaks and volume-flow spikes during market hours, with per-day
-                deduplication and cooldowns so the same signal is not repeated.
               </Step>
               <Step n="•">
                 Digest emails respect the Email opt-in toggle in Profile. Monthly Activity Reports (Premium and above)
@@ -530,35 +519,6 @@ const Documentation = () => {
               <Step n="•">Generate a read-only share link that works without an account.</Step>
               <Step n="•">Home-screen installation depends on browser support. Full offline loading is not guaranteed.</Step>
             </ul>
-          </section>
-
-          <section>
-            <SectionHeading
-              id="self-hosting"
-              icon={Terminal}
-              title="Development and self-hosting"
-              intro="Node.js 20 or later builds the React frontend. A separate compatible backend supplies accounts, data access, and Deno functions. The included containers do not install that complete backend."
-            />
-            <CodeBlock
-              label="Local setup"
-              code={`npm install          # install dependencies
-npm run dev          # local dev server on http://localhost:8080
-npm run build        # production bundle -> dist/
-npm run preview      # serve the production build
-npm run lint         # eslint
-npm run test         # vitest`}
-            />
-            <CodeBlock
-              label="Owner-controlled database migrations"
-              code={`./scripts/migrate.sh status
-./scripts/migrate.sh up`}
-            />
-
-            <Callout>
-              The migration runner requires a private database connection and psql. Review MIGRATION.md before using it;
-              the baseline replaces policy and function definitions. Managed connections are supplied by Lovable Cloud.
-              Setup.md and DEPLOYMENT.md cover standalone configuration; API.md covers function contracts.
-            </Callout>
           </section>
 
           <section>

@@ -29,7 +29,6 @@ export const GUEST_FEATURES = [
 // Features Guest does NOT have (used for cross-out lists on Landing).
 export const GUEST_LOCKED = [
   "Multiple watchlists",
-  "Smart Alerts",
   "Advanced filters (Price, Volume, P/E, Market Cap)",
   "Price triggers & email alerts",
   "Event tags & notes",
@@ -46,7 +45,6 @@ export const PRO_FEATURES = [
   "Up to 5 watchlists × 20 stocks each",
   "Real-time NSE & BSE price updates",
   "Column visibility customization",
-  "Smart Alerts (session high/low breaks & volume spikes, with cooldowns)",
   "Mobile swipe gestures with Undo",
   "Favourites page & guided walkthrough",
   "Weekly AI summary with evidence-based portfolio insights, prepared on request (paid plans)",

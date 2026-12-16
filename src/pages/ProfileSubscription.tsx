@@ -175,7 +175,7 @@ const ProfileSubscription = () => {
                 <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-gain mt-0.5 shrink-0" /> {isPremiumPlus ? "50" : isPremium ? "20" : isPro ? "5" : "1"} watchlist{(isPremiumPlus || isPremium || isPro) ? "s" : ""}</li>
                 <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-gain mt-0.5 shrink-0" /> {isPremiumPlus ? "100" : isPremium ? "50" : "20"} stocks per watchlist</li>
                 {isPro && <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-gain mt-0.5 shrink-0" /> Price alerts & email notifications</li>}
-                {isPremium && <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-gain mt-0.5 shrink-0" /> Portfolio dashboard & smart alerts</li>}
+                {isPremium && <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-gain mt-0.5 shrink-0" /> Portfolio dashboard & sector analysis</li>}
                 {isPremiumPlus && <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-gain mt-0.5 shrink-0" /> Auto-refresh on load & priority data</li>}
               </ul>
             </CardContent>
