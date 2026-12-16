@@ -27,7 +27,7 @@ EquityIQ tracks 7,500+ NSE, BSE, and SME tickers in one workspace:
 - Portfolio dashboard with holdings, live P&L, sector allocation, and diversity metrics.
 - Read-only share links, image/PDF exports, and installable PWA support.
 
-The current installation uses Lovable Cloud. The app can also run on services you operate yourself: a Supabase project for accounts, data, and functions, and any static host for the frontend. [MIGRATION.md](MIGRATION.md) describes the move step by step, including how accounts and saved records are carried over. See also [`.env.example`](.env.example), [Setup.md](Setup.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [DEPLOYMENT.md](DEPLOYMENT.md).
+The current installation uses Lovable Cloud. The app can also run on services you operate yourself: a self-hosted Supabase stack on your own server for accounts, data, and functions, and any static host for the frontend. [MIGRATION.md](MIGRATION.md) describes the move step by step, including how accounts and saved records are carried over. See also [`.env.example`](.env.example), [Setup.md](Setup.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Tech stack
 
@@ -108,7 +108,7 @@ The client uses these limits. Database quota enforcement also exists, but legacy
 - [ARCHITECTURE.md](ARCHITECTURE.md): service map, communication flow, health checks, startup order, and scaling
 - [API.md](API.md): database tables, RPCs, Edge Functions, request/response schemas, and frontend usage matrix
 - [DEPLOYMENT.md](DEPLOYMENT.md): local development, Docker Compose, VPS setup, reverse proxy, HTTPS, backups, and upgrades
-- [MIGRATION.md](MIGRATION.md): moving schema and data to a standalone or self-hosted Postgres/Supabase instance
+- [MIGRATION.md](MIGRATION.md): moving the app, its accounts, and its saved records from Lovable Cloud to a self-hosted Supabase stack
 - [CHANGELOG.md](CHANGELOG.md): release notes
 
 ## Local development

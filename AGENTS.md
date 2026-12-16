@@ -13,3 +13,4 @@
 - Enforce plan and trial limits in database policies and triggers that call the private access helpers, because screen-level checks can be bypassed.
 - Build portfolio insights with portfolioInsights in supabase/functions/_shared/weeklyPortfolio.ts from the weekly facts, never from model output, because every insight must trace to a recorded figure.
 - Reach NVIDIA only through nvidiaRoute in supabase/functions/_shared/nvidia.ts, and treat an unreadable encrypted weekly record as absent, because the app must run both on Lovable Cloud and on self-managed hosting where keys differ.
+- Build links placed in emails from SUPABASE_PUBLIC_URL, falling back to SUPABASE_URL, because on a self-hosted stack SUPABASE_URL is an internal address browsers cannot open.

@@ -13,6 +13,8 @@
 - The weekly summary and model status call NVIDIA directly when `NVIDIA_NIM_API_KEY` is set, so they work outside Lovable Cloud.
 - A weekly record that cannot be read with the current encryption key is treated as absent instead of failing the request.
 - `MIGRATION.md` now describes the move off Lovable Cloud step by step: data export and restore, keys, sign-in, scheduled jobs, and cutover checks.
+- The move guide targets a self-hosted Supabase stack: server preparation, database version, function installation, sign-in settings, and upkeep.
+- Account email links use `SUPABASE_PUBLIC_URL` when it is set, because a self-hosted stack's internal address cannot be opened in a browser.
 - In-app troubleshooting entries are written for users of the app rather than for operators.
 
 ## Current implementation notes

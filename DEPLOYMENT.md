@@ -52,7 +52,7 @@ Replace development database credentials, keep database ports private in product
 5. Configure and verify required email schedules. Adapt environment-specific historical schedules before applying them.
 6. Place the gateway and frontend behind HTTPS; keep database access private.
 
-Managed backend CLI deployment and a self-hosted Deno runtime have different procedures. A managed project reference is not a deployment target for an arbitrary VPS.
+A self-hosted Supabase stack has no deploy command: functions are copied to the server and settings live in the stack's environment file. MIGRATION.md covers the server setup, function installation, sign-in settings, and routine upkeep.
 
 ## Static hosts
 

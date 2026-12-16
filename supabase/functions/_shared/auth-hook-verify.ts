@@ -59,7 +59,10 @@ export async function verifyAuthHookRequest(req: Request): Promise<Record<string
     const emailData = body.email_data ?? {};
     const siteUrl = (Deno.env.get('SITE_URL') ?? '').replace(/\/$/, '');
     const redirectTo = emailData.redirect_to ?? siteUrl;
-    const verifyBase = `${Deno.env.get('SUPABASE_URL') ?? ''}/auth/v1/verify`;
+    // On a self-hosted stack SUPABASE_URL is an internal address, so links
+    // in emails use the public address when one is set.
+    const publicBase = (Deno.env.get('SUPABASE_PUBLIC_URL') ?? Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
+    const verifyBase = `${publicBase}/auth/v1/verify`;
     const url = emailData.token_hash
       ? `${verifyBase}?token=${emailData.token_hash}&type=${emailData.email_action_type}&redirect_to=${encodeURIComponent(redirectTo)}`
       : redirectTo;
