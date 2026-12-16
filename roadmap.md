@@ -1,8 +1,8 @@
 # Current tasks
 
-- [ ] Remove Smart Alerts behavior, email delivery, plan entries, and app references while preserving price triggers.
-- [ ] Remove Development and Self-hosting from in-app Documentation and its search index.
-- [ ] Verify the dashboard alerts panel, landing page, FAQ, and Documentation.
+- [x] Remove Smart Alerts behavior, email delivery, plan entries, and app references while preserving price triggers.
+- [x] Remove Development and Self-hosting from in-app Documentation and its search index.
+- [x] Verify the dashboard alerts panel, landing page, FAQ, and Documentation.
 
 # Documentation update
 
