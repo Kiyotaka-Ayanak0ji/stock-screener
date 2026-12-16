@@ -32,6 +32,14 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     keywords: "screener table columns sort filter refresh",
   },
   {
+    section: "ai-summary",
+    sectionLabel: "Weekly AI summary",
+    kind: "section",
+    title: "Weekly AI summary",
+    body: "An on-request explanation of this week's portfolio and market changes, with model preferences in Profile. Pro and above.",
+    keywords: "ai model summary weekly portfolio explanation effort custom model status nvidia",
+  },
+  {
     section: "favourites",
     sectionLabel: "Favourites",
     kind: "section",

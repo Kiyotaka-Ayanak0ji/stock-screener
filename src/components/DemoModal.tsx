@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   ArrowRight, ArrowLeft, TrendingUp, TrendingDown, Bell, Tag,
-  Layers, Share2, BarChart3, Plus, Search, Eye, Check, Star, X, Trash2
+  Share2, BarChart3, Plus, Search, Eye, Check, Star, Trash2, Loader2
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -57,6 +57,11 @@ const DEMO_STEPS = [
     title: "💼 Portfolio Dashboard",
     description: "Track actual holdings with buy price, quantity, real-time P&L, and sector allocation.",
   },
+  {
+    id: "ai-summary",
+    title: "📝 Weekly AI Summary",
+    description: "A plain-language explanation of what changed in your portfolio this week, prepared only when you ask.",
+  },
 ];
 
 const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
@@ -66,6 +71,16 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
   const [triggers, setTriggers] = useState<Record<string, number>>({});
   const [tags, setTags] = useState<Record<string, string[]>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [summaryState, setSummaryState] = useState<"idle" | "busy" | "done">("idle");
+  const summaryTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(summaryTimer.current), []);
+
+  const generateSummary = () => {
+    setSummaryState("busy");
+    window.clearTimeout(summaryTimer.current);
+    summaryTimer.current = window.setTimeout(() => setSummaryState("done"), 1200);
+  };
 
   const currentStep = DEMO_STEPS[step];
 
@@ -76,6 +91,8 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
     setTriggers({});
     setTags({});
     setNotes({});
+    window.clearTimeout(summaryTimer.current);
+    setSummaryState("idle");
   };
 
   const handleOpenChange = (val: boolean) => {
@@ -357,6 +374,55 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                     ))}
                   </div>
                 </div>
+              </div>
+            )}
+            {currentStep.id === "ai-summary" && (
+              <div className="border rounded-lg p-4" data-testid="demo-ai-summary">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold">Weekly portfolio summary</p>
+                      <Badge variant="secondary" className="text-[10px]">Pro and above</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {summaryState === "done" ? "Sample week · Prepared just now" : "What changed in your portfolio and saved market data, explained on request"}
+                    </p>
+                  </div>
+                  {summaryState !== "done" && (
+                    <Button variant="outline" size="sm" disabled={summaryState === "busy"} onClick={generateSummary}>
+                      {summaryState === "busy" && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" />}
+                      {summaryState === "busy" ? "Preparing summary" : "Generate summary"}
+                    </Button>
+                  )}
+                </div>
+
+                {summaryState === "idle" && (
+                  <p className="mt-3 text-sm text-muted-foreground">No summary has been prepared this week.</p>
+                )}
+                {summaryState === "busy" && (
+                  <p className="mt-3 text-sm text-muted-foreground">Reading saved activity and prices.</p>
+                )}
+                {summaryState === "done" && (
+                  <div className="mt-3 space-y-3">
+                    <p className="text-sm leading-relaxed">
+                      Your portfolio value rose by ₹8,420 (1.38%) against the baseline saved on Monday. TATAMOTORS
+                      contributed the most, adding ₹4,550 as its price moved from ₹962.65 to ₹985.40 across 200 shares.
+                      TCS was the largest drag, reducing value by ₹1,840. During the week you added POLYCAB and changed
+                      your INFY quantity. Technology remains your largest sector at 40% of holdings.
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      2 recorded changes · 5 of 5 holdings priced · Compared with Monday
+                    </p>
+                    <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-1">
+                      <li>Based only on your saved portfolio changes and saved stock and index prices.</li>
+                      <li>Prepared with an open-source model. You can set the model effort in Profile.</li>
+                      <li>It explains what changed. It does not give buy or sell suggestions or investment advice.</li>
+                    </ul>
+                  </div>
+                )}
+                <p className="text-[11px] text-muted-foreground mt-3 pt-3 border-t">
+                  Sample data. In the app, a summary is prepared only when you press the button.
+                </p>
               </div>
             )}
           </motion.div>

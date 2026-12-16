@@ -14,6 +14,7 @@ import {
   Info,
   Search,
   X,
+  FileText,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DOC_SEARCH_INDEX, buildTroubleshootingEntries, searchDocs, type DocSearchEntry } from "@/lib/docsSearchIndex";
@@ -24,6 +25,7 @@ const SECTIONS = [
   { id: "getting-started", label: "Getting started" },
   { id: "watchlists", label: "Watchlists & screener" },
   { id: "favourites", label: "Favourites" },
+  { id: "ai-summary", label: "Weekly AI summary" },
   { id: "alerts", label: "Alerts & email" },
   { id: "sharing", label: "Sharing & export" },
   { id: "self-hosting", label: "Self-hosting" },
@@ -70,16 +72,23 @@ const SectionHeading = ({
   icon: Icon,
   title,
   intro,
+  plan,
 }: {
   id: string;
   icon: React.ElementType;
   title: string;
   intro: string;
+  plan?: string;
 }) => (
   <div id={id} className="scroll-mt-28">
-    <h2 className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
+    <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xl font-semibold tracking-tight">
       <Icon className="h-5 w-5 text-primary" />
       {title}
+      {plan && (
+        <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium tracking-normal text-primary">
+          {plan}
+        </span>
+      )}
     </h2>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{intro}</p>
   </div>
@@ -87,7 +96,11 @@ const SectionHeading = ({
 
 const Step = ({ n, children }: { n: string; children: React.ReactNode }) => (
   <li className="flex gap-3 border-l border-border/70 pl-4 py-1.5">
-    <span className="font-mono text-[11px] text-primary pt-0.5">{n}</span>
+    {n === "•" ? (
+      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" />
+    ) : (
+      <span className="font-mono text-[11px] text-primary pt-0.5">{n}</span>
+    )}
     <span className="text-sm text-muted-foreground leading-relaxed">{children}</span>
   </li>
 );
@@ -245,7 +258,7 @@ const Documentation = () => {
         </aside>
 
         {/* Content */}
-        <main className="lg:col-span-9 space-y-14">
+        <main className="lg:col-span-9 space-y-12 sm:space-y-14 min-w-0">
           <header
             className="border-b border-border pb-8"
           >
@@ -327,9 +340,9 @@ const Documentation = () => {
               )}
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2 lg:hidden">
+            <div className="mt-5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 lg:hidden">
               {SECTIONS.map((s) => (
-                <Button key={s.id} variant="outline" size="sm" onClick={() => scrollTo(s.id)}>
+                <Button key={s.id} variant="outline" size="sm" className="shrink-0 rounded-full" onClick={() => scrollTo(s.id)}>
                   {s.label}
                 </Button>
               ))}
@@ -380,7 +393,7 @@ const Documentation = () => {
               ].map((p) => (
                 <div key={p.plan} className="rounded-xl border border-border bg-card/50 p-4">
                   <p className="text-xs text-muted-foreground">{p.plan}</p>
-                  <p className="mt-1 font-mono text-sm text-foreground">{p.limit}</p>
+                  <p className="mt-1 font-mono text-base text-foreground">{p.limit}</p>
                 </div>
               ))}
             </div>
@@ -402,6 +415,31 @@ const Documentation = () => {
               </Step>
               <Step n="•">Favourites sync to your account, so they follow you to any device.</Step>
             </ul>
+          </section>
+
+          <section>
+            <SectionHeading
+              id="ai-summary"
+              icon={FileText}
+              title="Weekly AI summary"
+              plan="Pro and above"
+              intro="An on-request explanation of this week's portfolio and market changes."
+            />
+            <ul className="mt-5 space-y-1">
+              <Step n="•">
+                Press <strong className="text-foreground">Generate summary</strong> on the dashboard. A summary is
+                prepared only on request, and the saved summary for the week is shown again without a new run.
+              </Step>
+              <Step n="•">
+                It is based only on saved portfolio activity and saved stock and index prices. It explains changes and
+                does not give investment advice.
+              </Step>
+              <Step n="•">
+                In Profile, under AI models, choose a Low, Medium or High effort level, add one custom model, and
+                check which models are working. An unavailable model is skipped automatically.
+              </Step>
+            </ul>
+            <Callout>The weekly AI summary requires a paid Pro, Premium or Premium Plus plan. It is not part of the trial.</Callout>
           </section>
 
           <section>
@@ -432,7 +470,8 @@ const Documentation = () => {
               id="sharing"
               icon={Share2}
               title="Sharing & export"
-              intro="Read-only watchlist snapshots and image or PDF exports (Premium and above)."
+              plan="Premium and above"
+              intro="Read-only watchlist snapshots and image or PDF exports."
             />
             <ul className="mt-5 space-y-1">
               <Step n="•">Export a watchlist as an image or PDF snapshot.</Step>

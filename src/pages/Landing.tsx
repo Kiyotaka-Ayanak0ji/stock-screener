@@ -29,6 +29,7 @@ import {
   Star,
   Compass,
   Mail,
+  FileText,
 } from "lucide-react";
 
 const FEATURES = [
@@ -104,6 +105,13 @@ const FEATURES = [
     title: "Portfolio Dashboard",
     description: "Track holdings with buy price, quantity, sector allocation, and live P&L.",
     badge: "Premium",
+  },
+  {
+    icon: FileText,
+    title: "Weekly AI Summary",
+    description:
+      "A plain-language explanation of what changed in your portfolio and saved market data this week, prepared only when you ask. It explains changes and does not give investment advice.",
+    badge: "Pro",
   },
   {
     icon: Zap,

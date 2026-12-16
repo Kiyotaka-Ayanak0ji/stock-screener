@@ -35,6 +35,7 @@ export const GUEST_LOCKED = [
   "Event tags & notes",
   "Stock detail sheet with fundamentals",
   "Favourites page",
+  "Weekly AI summary",
   "Export & sharing",
   "Portfolio dashboard",
   "Monthly activity report email",
@@ -48,6 +49,8 @@ export const PRO_FEATURES = [
   "Smart Alerts (session high/low breaks & volume spikes, with cooldowns)",
   "Mobile swipe gestures with Undo",
   "Favourites page & guided walkthrough",
+  "Weekly AI summary on the dashboard, prepared on request (paid plans)",
+  "AI model preferences (effort level, custom model, status check)",
 ] as const;
 
 // Features Pro does NOT have — Premium-gated (used for cross-out on Pro card).
