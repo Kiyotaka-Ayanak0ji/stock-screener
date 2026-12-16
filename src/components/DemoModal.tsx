@@ -431,15 +431,8 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                     <p className="text-xs text-muted-foreground">
                       2 recorded changes · 5 of 5 holdings priced · Compared with Monday
                     </p>
-                    <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-1">
-                      <li>Insights are calculated from recorded figures. Only the summary text is written by an AI model.</li>
-                      <li>Neither gives buy or sell advice.</li>
-                    </ul>
                   </div>
                 )}
-                <p className="text-[11px] text-muted-foreground mt-3 pt-3 border-t">
-                  Sample data. In the app, a summary is prepared only when you press the button.
-                </p>
               </div>
             )}
           </motion.div>
