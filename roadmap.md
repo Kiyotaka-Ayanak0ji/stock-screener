@@ -1,8 +1,10 @@
 # Current tasks
 
-- [x] Remove Smart Alerts behavior, email delivery, plan entries, and app references while preserving price triggers.
-- [x] Remove Development and Self-hosting from in-app Documentation and its search index.
-- [x] Verify the dashboard alerts panel, landing page, FAQ, and Documentation.
+- [x] Make the weekly summary work on any host and tolerate a replaced encryption key.
+- [x] Write the step-by-step guide for moving off Lovable Cloud and update the other guides.
+- [ ] Owner: run the data export in Lovable (More → Database → Manage → Settings → Export data) and restore it on the new project.
+
+# Earlier work
 
 # Documentation update
 

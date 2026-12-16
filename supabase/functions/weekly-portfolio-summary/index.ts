@@ -4,6 +4,7 @@ import { z } from 'npm:zod@3';
 import { checkSummaryText, factsForModel, generateWithModelFallback, hasWeeklySummaryAccess, SUMMARY_SYSTEM_PROMPT, summaryWeek, weeklyFacts, type ModelAttemptResult, type PortfolioSnapshot } from '../_shared/weeklyPortfolio.ts';
 import { generationFailureMessage, modelOrder } from '../_shared/aiModels.ts';
 import { encryptSummary, decryptSummary } from '../_shared/summaryEncryption.ts';
+import { nvidiaRoute } from '../_shared/nvidia.ts';
 const inputSchema = z.object({ action: z.enum(['read', 'generate']) }).strict();
 const snapshotSchema = z.object({
   asOf: z.string(),
@@ -57,9 +58,16 @@ Deno.serve(async (req) => {
     };
     const { error: snapshotError } = await db.from('portfolio_weekly_snapshots').upsert({ user_id: userId, snapshot_day: week.day, captured_at: current.asOf, encrypted_payload: await encryptSummary(current, encryptionKey, userId) }, { onConflict: 'user_id,snapshot_day' });
     if (snapshotError) throw snapshotError;
-    const baseline = baselineResult.data ? snapshotSchema.parse(await decryptSummary(baselineResult.data.encrypted_payload, encryptionKey, userId)) : null;
+    // A saved record that cannot be read (for example after the encryption key was replaced) is treated as absent, never guessed.
+    const readSaved = async (payload: string): Promise<unknown> => {
+      try { return await decryptSummary(payload, encryptionKey, userId!); }
+      catch { console.error('A saved weekly record could not be read and was skipped'); return null; }
+    };
+    const baselineRecord = baselineResult.data ? snapshotSchema.safeParse(await readSaved(baselineResult.data.encrypted_payload)) : null;
+    const baseline = baselineRecord?.success ? baselineRecord.data : null;
     const facts = weeklyFacts(current, baseline, eventResult.data ?? []);
-    if (existing?.status === 'completed' && existing.encrypted_payload) return json({ week: week.key, status: 'completed', report: await decryptSummary(existing.encrypted_payload, encryptionKey, userId) });
+    const savedReport = existing?.status === 'completed' && existing.encrypted_payload ? await readSaved(existing.encrypted_payload) : null;
+    if (savedReport) return json({ week: week.key, status: 'completed', report: savedReport });
     // An attempt that never finished can be started again by the user after ten minutes. Nothing is retried automatically.
     const unfinished = !!existing && ['processing', 'unknown'].includes(existing.status);
     const stale = unfinished && Date.now() - Date.parse(existing!.created_at) > 10 * 60_000;
@@ -70,8 +78,8 @@ Deno.serve(async (req) => {
     }
     if (parsed.data.action === 'read') return json({ week: week.key, status: 'empty', facts });
     if (!held.length && !current.market.length && !eventResult.data?.length) return json({ error: 'No saved portfolio activity or market quotes are available yet.' }, 422);
-    const gatewayKey = Deno.env.get('LOVABLE_API_KEY'), nimKey = Deno.env.get('UDC_NVIDIA_NIM_API_KEY');
-    if (!gatewayKey || !nimKey) return json({ error: 'Connect NVIDIA NIM to generate weekly summaries.' }, 503);
+    const nvidia = nvidiaRoute(name => Deno.env.get(name));
+    if (!nvidia) return json({ error: 'Connect NVIDIA NIM to generate weekly summaries.' }, 503);
     // A unique database claim allows only one caller to start a generation per week.
     const claim = existing
       ? await db.from('portfolio_weekly_summaries').update({ status: 'processing', created_at: current.asOf }).eq('user_id', userId).eq('week_start', week.key).eq('status', existing.status).eq('created_at', existing.created_at).select('user_id')
@@ -92,8 +100,8 @@ Deno.serve(async (req) => {
     const generated = await generateWithModelFallback(async (model): Promise<ModelAttemptResult> => {
       let response: Response;
       try {
-        response = await fetch('https://connector-gateway.lovable.dev/udc_nvidia_nim/v1/chat/completions', {
-          method: 'POST', headers: { Authorization: `Bearer ${gatewayKey}`, 'X-Connection-Api-Key': nimKey, 'Content-Type': 'application/json' },
+        response = await fetch(`${nvidia.baseUrl}/chat/completions`, {
+          method: 'POST', headers: { ...nvidia.headers, 'Content-Type': 'application/json' },
           body: JSON.stringify({ model, stream: true, max_tokens: 2048, temperature: 0.2, messages }),
           signal: AbortSignal.timeout(Math.max(5_000, Math.min(model === models[0] ? 70_000 : 40_000, deadline - Date.now()))),
         });

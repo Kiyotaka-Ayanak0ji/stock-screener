@@ -1054,7 +1054,8 @@ The Favourites page reads `cached_stock_prices` and invokes `stock-proxy` with a
 - Only plain symbols and numbers are sent to the model (`factsForModel`), and replies must pass `checkSummaryText`.
 - Portfolio insights are not part of the response. The dashboard calculates them from `report.facts` with `portfolioInsights` in `supabase/functions/_shared/weeklyPortfolio.ts`.
 - Errors: `401` not signed in, `403` plan not eligible, `400` over 250 holdings or 1,000 weekly events, `422` nothing saved yet, `503` not configured or storage failure.
-- Secrets: `PORTFOLIO_SUMMARY_ENCRYPTION_KEY`, `UDC_NVIDIA_NIM_API_KEY`, `LOVABLE_API_KEY`.
+- A saved snapshot or summary that cannot be read with the current encryption key is treated as absent. The week then has no comparison baseline, and the summary can be prepared again.
+- Secrets: `PORTFOLIO_SUMMARY_ENCRYPTION_KEY`, and either `NVIDIA_NIM_API_KEY` (direct to NVIDIA, any host) or `LOVABLE_API_KEY` with `UDC_NVIDIA_NIM_API_KEY` (Lovable Cloud connector). The route is chosen in `supabase/functions/_shared/nvidia.ts`.
 
 ### 4.19 `ai-model-settings` · authenticated, paid Pro and above
 

@@ -1,6 +1,6 @@
 # Deployment guide
 
-Deploy the static frontend and its compatible backend separately. The current managed project uses Lovable Cloud. Standalone deployment requires its own configured backend; changing frontend values alone does not install one.
+Deploy the static frontend and its compatible backend separately. The current managed project uses Lovable Cloud. Standalone deployment requires its own configured backend; changing frontend values alone does not install one. To move the existing installation with its accounts and records, follow MIGRATION.md first.
 
 ## Local development
 
@@ -46,7 +46,7 @@ Replace development database credentials, keep database ports private in product
 ## Production backend
 
 1. Provision and configure the compatible services described in ARCHITECTURE.md.
-2. Review and test migrations using MIGRATION.md.
+2. Restore the data export, or apply migrations to an empty database, as described in MIGRATION.md.
 3. Deploy functions and configure private runtime credentials.
 4. Configure email confirmation, Google OAuth, permitted redirect URLs, and email transport.
 5. Configure and verify required email schedules. Adapt environment-specific historical schedules before applying them.
@@ -61,6 +61,8 @@ Build with `npm run build` and publish `dist/`. The included `vercel.json` suppl
 ## Configuration
 
 See Setup.md and `.env.example`. The example contains configuration suggestions, not production credentials. The runtime retains historical site and email defaults, so override branding explicitly. Private service credentials must never be compiled into the browser.
+
+Set `NVIDIA_NIM_API_KEY` and `PORTFOLIO_SUMMARY_ENCRYPTION_KEY` for the weekly summary. Replace the social preview image address in `index.html` with one served from your own domain.
 
 The template's `MONTHLY_REPORT_CRON_SECRET` is not read by the current report function; its shared-secret check uses the `app_settings` record described in API.md.
 

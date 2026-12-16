@@ -4,7 +4,8 @@ import { z } from 'npm:zod@3';
 import { hasWeeklySummaryAccess } from '../_shared/weeklyPortfolio.ts';
 import { MODEL_EFFORTS, isValidModelId, modelLabel, modelOrder, modelStateFromStatus, parseEffort, type ModelState } from '../_shared/aiModels.ts';
 
-const GATEWAY = 'https://connector-gateway.lovable.dev/udc_nvidia_nim/v1';
+import { nvidiaRoute } from '../_shared/nvidia.ts';
+
 const inputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('get') }).strict(),
   z.object({ action: z.literal('status') }).strict(),
@@ -34,18 +35,18 @@ Deno.serve(async (req) => {
     if (subError) throw subError;
     if (!hasWeeklySummaryAccess(sub)) return json({ error: 'Model settings require an active Pro, Premium, or Premium Plus subscription.' }, 403);
 
-    const gatewayKey = Deno.env.get('LOVABLE_API_KEY'), nimKey = Deno.env.get('UDC_NVIDIA_NIM_API_KEY');
-    const headers = { Authorization: `Bearer ${gatewayKey}`, 'X-Connection-Api-Key': nimKey ?? '', 'Content-Type': 'application/json' };
+    const nvidia = nvidiaRoute(name => Deno.env.get(name));
+    const headers = { ...(nvidia?.headers ?? {}), 'Content-Type': 'application/json' };
     const input = parsed.data;
 
     if (input.action === 'save') {
       const custom = input.customModel || null;
       if (custom) {
         if (!isValidModelId(custom)) return json({ error: 'Enter the model as provider/model-name, for example meta/llama-3.1-8b-instruct.' }, 400);
-        if (!gatewayKey || !nimKey) return json({ error: 'The AI service is not connected, so the model could not be checked. Your settings are unchanged.' }, 503);
+        if (!nvidia) return json({ error: 'The AI service is not connected, so the model could not be checked. Your settings are unchanged.' }, 503);
         // A custom model must exist in the catalog before it is saved.
         let catalog: Response;
-        try { catalog = await fetch(`${GATEWAY}/models`, { headers, signal: AbortSignal.timeout(15_000) }); }
+        try { catalog = await fetch(`${nvidia.baseUrl}/models`, { headers, signal: AbortSignal.timeout(15_000) }); }
         catch { return json({ error: 'The model list could not be reached, so the model was not checked. Your settings are unchanged. Please try again.' }, 503); }
         if (!catalog.ok) { await catalog.body?.cancel(); return json({ error: 'The model list is unavailable right now. Your settings are unchanged. Please try again.' }, 503); }
         const listed = (await catalog.json().catch(() => null))?.data;
@@ -64,10 +65,10 @@ Deno.serve(async (req) => {
 
     // Status: ask each model for a one-token reply. A model that is down never fails the whole check.
     const probe = async (id: string): Promise<{ id: string; state: ModelState; responseMs: number | null }> => {
-      if (!gatewayKey || !nimKey) return { id, state: 'no_access', responseMs: null };
+      if (!nvidia) return { id, state: 'no_access', responseMs: null };
       const started = Date.now();
       try {
-        const response = await fetch(`${GATEWAY}/chat/completions`, {
+        const response = await fetch(`${nvidia.baseUrl}/chat/completions`, {
           method: 'POST', headers, signal: AbortSignal.timeout(20_000),
           body: JSON.stringify({ model: id, max_tokens: 1, messages: [{ role: 'user', content: 'Reply with OK.' }] }),
         });

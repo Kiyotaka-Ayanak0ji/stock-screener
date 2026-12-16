@@ -53,16 +53,16 @@ const TROUBLESHOOTING = [
     a: "Passwords are checked against known breach lists, so common passwords are blocked even when they look complex. Use at least 8 characters mixing upper case, lower case, a digit and a symbol, the live checklist on the sign-up form shows what is still missing.",
   },
   {
-    q: "Google sign-in fails with “Unsupported provider”",
-    a: "The Google provider is not enabled on your backend project, or the current origin is missing from the allowed redirect URLs. Add both the site URL and the preview URL to the auth configuration.",
+    q: "Google sign-in does not complete",
+    a: "Try again in a regular browser window rather than a browser opened inside another app, and make sure you finish the Google prompt. You can also sign in with your email and password. Contact support if it continues.",
   },
   {
     q: "A ticker cannot be found when adding a stock",
     a: "Search by NSE/BSE symbol rather than company name, and use the exact index identifier for indices. If the quote resolves but fields are empty, the app automatically reconciles the value once per session against the reference source.",
   },
   {
-    q: "The published app is blank",
-    a: "Check the page error and frontend connection settings. Missing build-time settings are one possible cause. For a standalone installation, configure its public backend connection and rebuild. Managed project connection values are supplied by Lovable Cloud.",
+    q: "The page stays blank",
+    a: "Reload the page. If it stays blank, sign out, clear the saved site data for this address in your browser, and sign in again. Your watchlists and settings are kept with your account. Contact support if it continues.",
   },
 ];
 

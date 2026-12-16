@@ -27,7 +27,7 @@ EquityIQ tracks 7,500+ NSE, BSE, and SME tickers in one workspace:
 - Portfolio dashboard with holdings, live P&L, sector allocation, and diversity metrics.
 - Read-only share links, image/PDF exports, and installable PWA support.
 
-The current installation uses Lovable Cloud. Standalone deployment requires a compatible backend and explicit configuration; some shared helpers retain historical defaults. See [`.env.example`](.env.example), [ARCHITECTURE.md](ARCHITECTURE.md), and [DEPLOYMENT.md](DEPLOYMENT.md).
+The current installation uses Lovable Cloud. The app can also run on services you operate yourself: a Supabase project for accounts, data, and functions, and any static host for the frontend. [MIGRATION.md](MIGRATION.md) describes the move step by step, including how accounts and saved records are carried over. See also [`.env.example`](.env.example), [Setup.md](Setup.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Tech stack
 
@@ -52,7 +52,7 @@ The current installation uses Lovable Cloud. Standalone deployment requires a co
 - **Razorpay**: subscription billing (UPI, cards, net banking)
 - **Pluggable email transport**: SMTP (offline capable), Resend, or generic HTTP endpoint
 - **Yahoo Finance, Groww, and Screener.in**: market data and sector sources
-- **NVIDIA NIM**: hosted open-source models for the weekly summary text, called server-side with the owner's key
+- **NVIDIA NIM**: hosted open-source models for the weekly summary text, called server-side with the owner's key (`NVIDIA_NIM_API_KEY` outside Lovable Cloud)
 
 ## Capabilities
 
@@ -151,12 +151,12 @@ Versioned upgrades live in `db/migrations/` with matching rollbacks in `db/migra
 ./scripts/migrate.sh down <version>
 ```
 
-Row data is exported and restored separately; see [MIGRATION.md](MIGRATION.md).
+The most recent changes (weekly summary tables, model preferences, and plan access rules) live in `drizzle/migrations/` and are not applied by `scripts/migrate.sh`. A database restored from a Lovable Cloud export already contains the full structure, so no migration needs to run on it. See [MIGRATION.md](MIGRATION.md).
 
 ## Deployment
 
 - **Frontend**: build `npm run build` and deploy `dist/` to Vercel (`vercel.json` handles SPA rewrites), Netlify, Cloudflare Pages, or the included `Dockerfile` (nginx). Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_SUPABASE_PROJECT_ID` at build time.
-- **Backend**: apply migrations (`npx supabase db push` or `./scripts/migrate.sh up`), deploy Edge Functions (`npx supabase functions deploy`), and configure secrets and Auth redirect URLs.
+- **Backend**: apply migrations (`npx supabase db push` or `./scripts/migrate.sh up`), deploy Edge Functions (`npx supabase functions deploy`), and configure secrets and Auth redirect URLs. When moving an existing installation, restore the data export instead of applying migrations.
 - **Containers**: the included Compose configuration starts PostgreSQL, Mailpit capture, and the nginx-served frontend. Auth, the data gateway, and functions must be supplied separately. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Security and privacy

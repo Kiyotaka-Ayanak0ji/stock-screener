@@ -9,6 +9,12 @@
 ### Changed
 - The weekly summary is shorter and limited to the week's figures. Replies with opinion or outlook wording are discarded.
 
+### Hosting
+- The weekly summary and model status call NVIDIA directly when `NVIDIA_NIM_API_KEY` is set, so they work outside Lovable Cloud.
+- A weekly record that cannot be read with the current encryption key is treated as absent instead of failing the request.
+- `MIGRATION.md` now describes the move off Lovable Cloud step by step: data export and restore, keys, sign-in, scheduled jobs, and cutover checks.
+- In-app troubleshooting entries are written for users of the app rather than for operators.
+
 ## Current implementation notes
 
 - Favourites displays exchange-keyed quotes and refreshes every 5 seconds while visible.

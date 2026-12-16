@@ -13,7 +13,7 @@ EquityIQ uses a React/Vite frontend, a compatible authentication and data API, P
 | Database | `supabase/migrations/`, `db/migrations/` | Records, access policies, functions, and email queues |
 | Functions | `supabase/functions/` | Quote proxies, payments, email, sharing, and admin operations |
 
-The managed installation uses Lovable Cloud. A standalone installation needs equivalent services and explicit runtime configuration.
+The managed installation uses Lovable Cloud. A standalone installation needs equivalent services and explicit runtime configuration; MIGRATION.md describes the move. NVIDIA requests go directly to NVIDIA when `NVIDIA_NIM_API_KEY` is set and through the Lovable connector otherwise (`supabase/functions/_shared/nvidia.ts`).
 
 ## Request flow
 

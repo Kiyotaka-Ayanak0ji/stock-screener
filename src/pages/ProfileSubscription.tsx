@@ -159,7 +159,7 @@ const ProfileSubscription = () => {
                 Compare all plans
               </Button>
               <p className="text-[11px] text-muted-foreground text-center pt-1">
-                Payments are processed securely via Razorpay. Subscriptions don't auto-renew — you choose when to extend.
+                Payments are processed securely via Razorpay. Subscriptions do not renew automatically. You choose when to extend.
               </p>
             </CardContent>
           </Card>
