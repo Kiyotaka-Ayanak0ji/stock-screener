@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { hasWeeklySummaryAccess, type WeeklyFacts } from '../../supabase/functions/_shared/weeklyPortfolio';
+import { hasWeeklySummaryAccess, portfolioInsights, type WeeklyFacts } from '../../supabase/functions/_shared/weeklyPortfolio';
 import { modelLabel } from '../../supabase/functions/_shared/aiModels';
 
 interface WeeklyReport { text: string; generatedAt: string; facts: WeeklyFacts; model?: string; fallbackFrom?: string }
@@ -61,6 +61,7 @@ export default function WeeklyPortfolioSummary() {
   const processing = result?.status === 'processing' && !retryable;
   const unknown = result?.status === 'unknown' && !retryable;
   const date = (value: string) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+  const insights = result?.report ? portfolioInsights(result.report.facts) : [];
   const totalEvents = facts ? facts.activity.added + facts.activity.removed + facts.activity.changed : 0;
 
   return (
@@ -70,7 +71,7 @@ export default function WeeklyPortfolioSummary() {
           <div>
             <h2 id="weekly-summary-heading" className="text-base font-semibold text-foreground">Weekly portfolio summary</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              {result?.week ? `Week of ${date(result.week + 'T00:00:00+05:30')}` : 'What changed in your portfolio and saved market data, explained on request'}
+              {result?.week ? `Week of ${date(result.week + 'T00:00:00+05:30')}` : 'What changed in the portfolio and the market this week, explained on request'}
               {result?.report && ` · Prepared ${date(result.report.generatedAt)}`}
             </p>
           </div>
@@ -83,7 +84,27 @@ export default function WeeklyPortfolioSummary() {
         </div>
         {error && <p role="alert" className={`mt-3 text-sm ${result ? 'text-muted-foreground' : 'text-destructive'}`}>{error}</p>}
         {result?.report ? (
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground max-w-4xl">{result.report.text}</p>
+          <div className="mt-3 grid gap-5 lg:grid-cols-2">
+            <div>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">AI summary</h3>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground">{result.report.text}</p>
+            </div>
+            {insights.length > 0 && (
+              <div data-testid="portfolio-insights">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Portfolio insights</h3>
+                <ul className="mt-2 space-y-2.5">
+                  {insights.map(item => (
+                    <li key={item.id} className="border-l-2 border-primary/40 pl-3">
+                      <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
+                      <p className="text-sm text-foreground">{item.statement}</p>
+                      <p className="text-xs text-muted-foreground"><span className="font-medium">Evidence:</span> {item.evidence}</p>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2.5 text-xs text-muted-foreground">Calculated from recorded figures. Not buy or sell advice.</p>
+              </div>
+            )}
+          </div>
         ) : !error && (
           <p className="mt-3 text-sm text-muted-foreground">{busy ? 'Loading saved activity.' : processing ? 'Your summary is being prepared.' : 'No summary has been prepared this week.'}</p>
         )}
@@ -97,7 +118,8 @@ export default function WeeklyPortfolioSummary() {
             <details className="text-xs text-muted-foreground">
               <summary className="cursor-pointer w-fit">Sources and coverage</summary>
               <ul className="mt-2 space-y-1 list-disc pl-4">
-                <li>Saved portfolio changes and cached stock and index quotes, as of {date(facts.asOf)}.</li>
+                <li>Recorded portfolio changes and saved stock and index prices, as of {date(facts.asOf)}.</li>
+                <li>Insights are calculated by the app from those figures. Only the summary text is written by an AI model.</li>
                 {facts.limitations.map(note => <li key={note}>{note}</li>)}
                 <li>
                   {result?.report?.model ? `Prepared with ${modelLabel(result.report.model)} through NVIDIA NIM.` : 'Prepared with an open-source model through NVIDIA NIM.'}

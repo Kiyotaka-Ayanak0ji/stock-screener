@@ -385,7 +385,7 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                       <Badge variant="secondary" className="text-[10px]">Pro and above</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {summaryState === "done" ? "Sample week · Prepared just now" : "What changed in your portfolio and saved market data, explained on request"}
+                      {summaryState === "done" ? "Sample week · Prepared just now" : "What changed in the portfolio and the market this week, explained on request"}
                     </p>
                   </div>
                   {summaryState !== "done" && (
@@ -404,19 +404,36 @@ const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                 )}
                 {summaryState === "done" && (
                   <div className="mt-3 space-y-3">
-                    <p className="text-sm leading-relaxed">
-                      Your portfolio value rose by ₹8,420 (1.38%) against the baseline saved on Monday. TATAMOTORS
-                      contributed the most, adding ₹4,550 as its price moved from ₹962.65 to ₹985.40 across 200 shares.
-                      TCS was the largest drag, reducing value by ₹1,840. During the week you added POLYCAB and changed
-                      your INFY quantity. Technology remains your largest sector at 40% of holdings.
-                    </p>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">AI summary</p>
+                      <p className="mt-1.5 text-sm leading-relaxed">
+                        Portfolio value rose by ₹8,420 against the baseline saved on Monday. TATAMOTORS had the largest
+                        effect, adding ₹4,550 across 200 shares, while TCS reduced value by ₹1,840. One holding was added
+                        and one was changed. NIFTY_50_INDEX moved +0.82% between saved quotes.
+                      </p>
+                    </div>
+                    <div data-testid="demo-portfolio-insights">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Portfolio insights</p>
+                      <ul className="mt-1.5 space-y-2">
+                        {[
+                          ["Largest price effect", "TATAMOTORS had the largest recorded effect on value this week: +₹4,550.", "Recorded price change multiplied by the 200 held now."],
+                          ["Largest holding", "RELIANCE makes up 31.4% of priced portfolio value.", "₹1,94,300 of ₹6,18,600 across 5 priced holdings."],
+                          ["Recorded activity", "1 added, 0 removed, and 1 changed this week.", "2 portfolio changes recorded since the week began."],
+                        ].map(([label, statement, evidence]) => (
+                          <li key={label} className="border-l-2 border-primary/40 pl-3">
+                            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                            <p className="text-sm">{statement}</p>
+                            <p className="text-xs text-muted-foreground"><span className="font-medium">Evidence:</span> {evidence}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       2 recorded changes · 5 of 5 holdings priced · Compared with Monday
                     </p>
                     <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-1">
-                      <li>Based only on your saved portfolio changes and saved stock and index prices.</li>
-                      <li>Prepared with an open-source model. You can set the model effort in Profile.</li>
-                      <li>It explains what changed. It does not give buy or sell suggestions or investment advice.</li>
+                      <li>Insights are calculated from recorded figures. Only the summary text is written by an AI model.</li>
+                      <li>Neither gives buy or sell advice.</li>
                     </ul>
                   </div>
                 )}

@@ -110,7 +110,7 @@ const FEATURES = [
     icon: FileText,
     title: "Weekly AI Summary",
     description:
-      "A plain-language explanation of what changed in your portfolio and saved market data this week, prepared only when you ask. It explains changes and does not give investment advice.",
+      "A plain-language explanation of what changed in your portfolio and saved market data this week, with evidence-based insights beside it. Prepared only when you ask, with no buy or sell advice.",
     badge: "Pro",
   },
   {

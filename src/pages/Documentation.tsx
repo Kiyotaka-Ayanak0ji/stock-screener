@@ -15,6 +15,7 @@ import {
   Search,
   X,
   FileText,
+  ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DOC_SEARCH_INDEX, buildTroubleshootingEntries, searchDocs, type DocSearchEntry } from "@/lib/docsSearchIndex";
@@ -26,6 +27,7 @@ const SECTIONS = [
   { id: "watchlists", label: "Watchlists & screener" },
   { id: "favourites", label: "Favourites" },
   { id: "ai-summary", label: "Weekly AI summary" },
+  { id: "privacy", label: "Data & privacy" },
   { id: "alerts", label: "Alerts & email" },
   { id: "sharing", label: "Sharing & export" },
   { id: "self-hosting", label: "Self-hosting" },
@@ -423,7 +425,7 @@ const Documentation = () => {
               icon={FileText}
               title="Weekly AI summary"
               plan="Pro and above"
-              intro="An on-request explanation of this week's portfolio and market changes."
+              intro="An on-request explanation of this week's portfolio and market changes, with evidence-based insights beside it."
             />
             <ul className="mt-5 space-y-1">
               <Step n="•">
@@ -435,11 +437,61 @@ const Documentation = () => {
                 does not give investment advice.
               </Step>
               <Step n="•">
+                <strong className="text-foreground">Portfolio insights</strong> appear beside the summary. Each one is
+                labeled, states a recorded figure, and shows the evidence behind it, such as the largest price effect,
+                the largest holding, the range of price moves and the week's recorded activity. Insights are calculated
+                by the app, not written by an AI model, and never include buy or sell advice.
+              </Step>
+              <Step n="•">
+                The summary is kept short and sticks to the week's figures. A reply that contains advice, an opinion,
+                a forecast or a link is discarded and the next model is used.
+              </Step>
+              <Step n="•">
                 In Profile, under AI models, choose a Low, Medium or High effort level, add one custom model, and
                 check which models are working. An unavailable model is skipped automatically.
               </Step>
             </ul>
             <Callout>The weekly AI summary requires a paid Pro, Premium or Premium Plus plan. It is not part of the trial.</Callout>
+          </section>
+
+          <section>
+            <SectionHeading
+              id="privacy"
+              icon={ShieldCheck}
+              title="Data & privacy"
+              intro="What the weekly summary uses, what an AI model receives, and where records are kept."
+            />
+            <ul className="mt-5 space-y-1">
+              <Step n="•">
+                <strong className="text-foreground">What is used.</strong> Your saved holdings (symbol, exchange and
+                quantity), the portfolio changes recorded during the week, and saved stock and index prices. Notes,
+                watchlists and alerts are not used.
+              </Step>
+              <Step n="•">
+                <strong className="text-foreground">What the AI model receives.</strong> Only plain market symbols,
+                quantities, prices, value figures, counts and dates, and only when you press Generate summary. Your
+                name, email address, account identifier and notes are never sent.
+              </Step>
+              <Step n="•">
+                <strong className="text-foreground">How the AI is used.</strong> An open-source model hosted on NVIDIA
+                NIM writes the summary text from those figures. It cannot browse, take actions, or see anything else
+                in your account. Its reply is checked before it is shown.
+              </Step>
+              <Step n="•">
+                <strong className="text-foreground">Where records are kept.</strong> Weekly snapshots and the saved
+                summary are encrypted separately for each account and stored in the app's cloud database. They are not
+                kept in your browser or on any team member's personal device, and other accounts cannot read them.
+              </Step>
+              <Step n="•">
+                <strong className="text-foreground">What it is used for.</strong> Preparing your own summary and
+                insights, and nothing else. Past prices are never reconstructed: a weekly comparison appears only once
+                an earlier snapshot exists.
+              </Step>
+            </ul>
+            <Callout>
+              The summary and insights describe recorded figures. They are not investment advice and never recommend
+              buying, selling or holding a stock.
+            </Callout>
           </section>
 
           <section>

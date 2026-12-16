@@ -130,6 +130,16 @@ const FAQ_GROUPS: Array<{ id: string; title: string; items: FaqItem[] }> = [
         a: "No. The summary explains what changed and why the numbers moved. It does not recommend buying, selling, or holding any stock, and it is not investment advice.",
       },
       {
+        q: "What are portfolio insights?",
+        plan: "Pro",
+        a: "Short, labeled observations shown beside the weekly summary, such as the largest price effect, the largest holding, and the week's recorded activity. Each one shows the evidence behind it. They are calculated by the app from recorded figures, not written by an AI model, and they never include buy or sell advice.",
+      },
+      {
+        q: "How is my data used for the AI summary?",
+        plan: "Pro",
+        a: "Only when you press Generate summary, and only to prepare your own summary. The AI model receives plain market symbols, quantities, prices, and dates. Your name, email address, and notes are never sent. Weekly snapshots and the saved summary are encrypted separately for each account in the app's cloud database, and are not kept in your browser or on any team member's personal device. The Data and privacy section of the documentation has the details.",
+      },
+      {
         q: "Can I choose which AI model is used?",
         plan: "Pro",
         a: "Yes. In your Profile, under AI models, you can pick a Low, Medium, or High effort level, add one custom model, and check which models are currently working. If a model is unavailable, the next one is used automatically, and if none respond you can simply try again.",

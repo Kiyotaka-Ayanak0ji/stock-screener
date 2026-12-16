@@ -11,3 +11,4 @@
 - Send model prompts only through factsForModel and accept replies only through checkSummaryText in supabase/functions/_shared/weeklyPortfolio.ts, because saved names are user-controlled text and model output is untrusted.
 - Resolve who may look up or refresh a stock through supabase/functions/_shared/symbolRules.ts and knownSymbols.ts (visitors: tracked stocks and indices; signed-in users: also their saved stocks for shared cache writes), because request-chosen symbols must not drive outside lookups or shared data freely.
 - Enforce plan and trial limits in database policies and triggers that call the private access helpers, because screen-level checks can be bypassed.
+- Build portfolio insights with portfolioInsights in supabase/functions/_shared/weeklyPortfolio.ts from the weekly facts, never from model output, because every insight must trace to a recorded figure.

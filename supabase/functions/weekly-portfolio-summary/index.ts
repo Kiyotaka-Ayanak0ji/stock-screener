@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
       try {
         response = await fetch('https://connector-gateway.lovable.dev/udc_nvidia_nim/v1/chat/completions', {
           method: 'POST', headers: { Authorization: `Bearer ${gatewayKey}`, 'X-Connection-Api-Key': nimKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, stream: true, max_tokens: 2048, temperature: 0.3, messages }),
+          body: JSON.stringify({ model, stream: true, max_tokens: 2048, temperature: 0.2, messages }),
           signal: AbortSignal.timeout(Math.max(5_000, Math.min(model === models[0] ? 70_000 : 40_000, deadline - Date.now()))),
         });
       } catch (err) {

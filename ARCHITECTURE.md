@@ -44,6 +44,13 @@ Dashboard automatic polling requires Premium Plus, the Profile toggle, an open m
 
 `upsert-stock-prices` writes `cached_stock_prices`. It no longer appends chart history. A legacy `stock_price_history` definition remains in the baseline; there is no stock-history chart in the current UI.
 
+## Weekly summary and portfolio insights
+
+- A trigger on holdings records each addition, removal, and edit in `portfolio_activity`. The `weekly-portfolio-summary` function saves an encrypted snapshot of holdings and cached prices, then compares it with the latest snapshot from before the week began.
+- The summary text is written by an open-source model on NVIDIA NIM, called server-side and only on an explicit user action. The model order comes from saved preferences (`ai-model-settings`), and a failed model is skipped.
+- The model receives plain symbols and numbers only, and its reply is checked before it is saved. Portfolio insights are calculated in code from the same facts, so each one traces to a recorded figure.
+- Snapshots and reports are encrypted per user and readable only by the server role.
+
 ## Email and scheduling
 
 Auth email requests and transactional messages enter pgmq queues. `process-email-queue` is a service-only worker with retry and rate-limit handling. `send-monthly-reports` separately selects eligible opted-in users and queues reports.

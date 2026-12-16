@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16
+
+### Added
+- Evidence-based portfolio insights beside the weekly summary. Each insight is labeled, states a recorded figure, and shows its evidence. Insights are calculated by the app and contain no buy or sell advice.
+- Data and privacy section in the in-app documentation, and weekly summary data handling notes in `README.md`.
+
+### Changed
+- The weekly summary is shorter and limited to the week's figures. Replies with opinion or outlook wording are discarded.
+
 ## Current implementation notes
 
 - Favourites displays exchange-keyed quotes and refreshes every 5 seconds while visible.

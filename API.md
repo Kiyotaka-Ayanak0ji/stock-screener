@@ -1044,6 +1044,27 @@ The current implementation reports account counts and cached movers for the prev
 
 The Favourites page reads `cached_stock_prices` and invokes `stock-proxy` with a symbols array. Responses use keys such as `NSE_RELIANCE`. Its visible-tab loop runs every 5 seconds, skips overlapping requests, and retains existing prices when a response is missing or invalid. It has no Premium Plus or market-hours check of its own.
 
+### 4.18 `weekly-portfolio-summary` · authenticated, paid Pro and above
+
+`POST` with `{ "action": "read" | "generate" }` and a user bearer token.
+
+- `read` returns the saved summary for the current week (weeks start on Monday, Indian market time) or the week's facts with `status: "empty"`. It never calls a model.
+- `generate` claims one run per user and week, sends the week's facts to NVIDIA NIM, checks the reply, and saves the encrypted report. A completed week is returned again without a new run.
+- Response: `{ week, status, facts?, report?: { text, facts, generatedAt, model, fallbackFrom? }, error?, retryable? }`. `status` is `empty`, `processing`, `completed`, `failed`, or `unknown`.
+- When every model fails, the response is `200` with `status: "failed"` and a plain message. Nothing is retried automatically.
+- Only plain symbols and numbers are sent to the model (`factsForModel`), and replies must pass `checkSummaryText`.
+- Portfolio insights are not part of the response. The dashboard calculates them from `report.facts` with `portfolioInsights` in `supabase/functions/_shared/weeklyPortfolio.ts`.
+- Errors: `401` not signed in, `403` plan not eligible, `400` over 250 holdings or 1,000 weekly events, `422` nothing saved yet, `503` not configured or storage failure.
+- Secrets: `PORTFOLIO_SUMMARY_ENCRYPTION_KEY`, `UDC_NVIDIA_NIM_API_KEY`, `LOVABLE_API_KEY`.
+
+### 4.19 `ai-model-settings` · authenticated, paid Pro and above
+
+`POST` with one of:
+
+- `{ "action": "get" }`: saved effort, custom model, and the resulting model order.
+- `{ "action": "save", "effort": "low" | "medium" | "high", "customModel": string | null }`: a custom model must exist in the NVIDIA NIM catalog.
+- `{ "action": "status" }`: checks each model once and reports which are working. It runs only on request.
+
 ## 5. Frontend and backend usage matrix
 
 | Frontend page / module | Route | Tables | RPC (indirect) | Edge Functions |

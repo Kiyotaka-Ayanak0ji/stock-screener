@@ -40,6 +40,9 @@ describe('dashboard summary', () => {
     mocks.invoke.mockResolvedValue({ data: { week: '2026-11-30', status: 'completed', report: { text: 'Two holdings were added this week.', generatedAt: '2026-12-06T02:00:00Z', facts: weeklyFacts(snapshot(110), snapshot(100), []) } }, error: null });
     render(<WeeklyPortfolioSummary />);
     await screen.findByText('Two holdings were added this week.');
+    expect(screen.getByRole('heading', { name: 'Portfolio insights' })).toBeInTheDocument();
+    expect(screen.getByText('RELIANCE had the largest recorded effect on value this week: +₹20.')).toBeInTheDocument();
+    expect(screen.getByText('Calculated from recorded figures. Not buy or sell advice.')).toBeInTheDocument();
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
     expect(mocks.invoke).toHaveBeenCalledWith('weekly-portfolio-summary', { body: { action: 'read' } });
   });

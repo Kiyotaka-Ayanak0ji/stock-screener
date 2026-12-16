@@ -49,7 +49,7 @@ export const PRO_FEATURES = [
   "Smart Alerts (session high/low breaks & volume spikes, with cooldowns)",
   "Mobile swipe gestures with Undo",
   "Favourites page & guided walkthrough",
-  "Weekly AI summary on the dashboard, prepared on request (paid plans)",
+  "Weekly AI summary with evidence-based portfolio insights, prepared on request (paid plans)",
   "AI model preferences (effort level, custom model, status check)",
 ] as const;
 

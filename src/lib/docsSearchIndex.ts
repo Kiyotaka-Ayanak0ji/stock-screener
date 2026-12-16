@@ -36,8 +36,16 @@ export const DOC_SEARCH_INDEX: DocSearchEntry[] = [
     sectionLabel: "Weekly AI summary",
     kind: "section",
     title: "Weekly AI summary",
-    body: "An on-request explanation of this week's portfolio and market changes, with model preferences in Profile. Pro and above.",
-    keywords: "ai model summary weekly portfolio explanation effort custom model status nvidia",
+    body: "An on-request explanation of this week's portfolio and market changes with evidence-based portfolio insights, and model preferences in Profile. Pro and above.",
+    keywords: "ai model summary weekly portfolio explanation insights evidence effort custom model status nvidia",
+  },
+  {
+    section: "privacy",
+    sectionLabel: "Data & privacy",
+    kind: "section",
+    title: "Data & privacy",
+    body: "What the weekly summary uses, what an AI model receives, and where records are kept. Only symbols and figures are sent, and saved records are encrypted per account.",
+    keywords: "privacy data ai model personal information encryption storage security nvidia",
   },
   {
     section: "favourites",

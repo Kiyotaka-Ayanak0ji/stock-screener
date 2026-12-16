@@ -52,6 +52,7 @@ The current installation uses Lovable Cloud. Standalone deployment requires a co
 - **Razorpay**: subscription billing (UPI, cards, net banking)
 - **Pluggable email transport**: SMTP (offline capable), Resend, or generic HTTP endpoint
 - **Yahoo Finance, Groww, and Screener.in**: market data and sector sources
+- **NVIDIA NIM**: hosted open-source models for the weekly summary text, called server-side with the owner's key
 
 ## Capabilities
 
@@ -60,6 +61,8 @@ The current installation uses Lovable Cloud. Standalone deployment requires a co
 - **Watchlists and filtering**: sort any column, toggle column visibility, attach notes and event tags, and filter by Price, Volume, Market Cap, P/E, and data completeness.
 - **Stock detail sheet**: live OHLC, fundamentals (market cap, P/E, volume), personal notes, event tags, and quick actions.
 - **Price triggers and Smart Alerts**: email notifications for price crossings plus deduplicated session high/low breaks and volume spikes.
+- **Weekly AI summary and portfolio insights**: an on-request explanation of the week's portfolio and market changes on the dashboard (paid Pro and above), with labeled, evidence-based insights beside it. A summary is prepared only when the user presses Generate summary. Neither gives buy or sell advice.
+- **AI model preferences**: effort level (Low, Medium, High), one optional custom model, and a model status check in Profile.
 - **Monthly Activity Report**: optional monthly summary email (Premium and above), toggled independently from general email notifications in Profile.
 - **Portfolio dashboard**: track buy price, quantity, real-time P&L, sector allocation, and diversity score.
 - **Share and export**: read-only shareable watchlist links plus PNG and PDF exports.
@@ -162,4 +165,11 @@ Row data is exported and restored separately; see [MIGRATION.md](MIGRATION.md).
 - Email verification is enforced before dashboard access.
 - Row Level Security (RLS) is enabled on every public table; roles are stored in `public.user_roles` and checked via `private.has_role`.
 - Payments are processed through Razorpay; card details never reach application servers.
+- Weekly summary data handling:
+  - The `weekly-portfolio-summary` function builds the week's facts from saved holdings, recorded portfolio activity (`portfolio_activity`), and cached stock and index prices. Historical prices are never reconstructed from current quotes.
+  - The model receives only plain market symbols, quantities, prices, value figures, counts, and dates (`factsForModel`). Names, email addresses, account identifiers, and notes are not sent. Saved names that are not plain symbols are left out.
+  - Model replies pass `checkSummaryText` before they are saved. A reply with advice, opinion or outlook wording, links, code, or leaked instructions is discarded and the next model is tried.
+  - Portfolio insights are calculated by `portfolioInsights` from the same facts. No model writes them.
+  - Weekly snapshots and saved summaries are encrypted per user with authenticated encryption (`PORTFOLIO_SUMMARY_ENCRYPTION_KEY`) and stored in tables that only the server role can read. They are not written to browser storage.
+  - A model is called only on an explicit user action. There is no schedule and no automatic retry.
 - Non-critical emails respect `email_opt_in`, Monthly Activity Reports respect `monthly_report_opt_in`, and all emails include one-click unsubscribe links.
